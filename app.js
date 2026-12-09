@@ -222,162 +222,401 @@
   const cv = $("[data-trails]");
   if (cv && cv.getContext) {
     const ctx = cv.getContext("2d");
-    const N = 340;
-    const LANES = [
-      { o: -1.0, dir: -1, rgb: "255,233,188" },
-      { o: -0.42, dir: -1, rgb: "226,186,112" },
-      { o: 0.42, dir: 1, rgb: "232,68,48" },
-      { o: 1.0, dir: 1, rgb: "184,40,28" },
-    ];
-    let W = 0, H = 0, dpr = 1, P = null, lanes = [], base = null;
-    let raf = 0, seen = true, last = 0, clock = 0;
+    const heroArt = cv.closest(".hero--art");
+    if (heroArt) {
 
-    const params = () =>
-      H > W * 1.05
-        ? { vx: 0.62, hz: 0.2, near: 1.03, sx: W * 0.62, len: 11, d: 0.62, wl: 3.5, ph: 2.0, half: 0.2 }
-        : { vx: 0.775, hz: 0.14, near: 1.12, sx: W * 0.27, len: 12, d: 0.6, wl: 3.7, ph: 2.3, half: 0.16 };
+      const CROP_M = [0.5627, 0.14, 0.9375, 1.0];
+      const K_RAW = [19,20,22,25,27,28,28,28,28,29,31,37,44,53,62,73,80,85,95,99,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100];
+      const RAW_LANES = [
+        { dir: 1, halo: "255,184,66", rgb: "255,224,150", core: "255,250,232", pts: [7545,1162,17,7487,1214,43,7453,1299,83,7504,1432,100,7576,1528,100,7639,1627,100,7660,1734,100,7599,1865,100,7512,1947,100,7415,2021,100,7315,2091,100,7187,2189,100,7105,2275,100,7042,2376,100,7008,2488,100,7011,2645,100,7045,2761,100,7094,2873,100,7263,3153,100,7445,3422,100,7619,3694,100,7746,3946,100,7868,4246,100,7960,4555,100,7998,4874,100,7970,5196,100,7881,5510,100,7735,5803,100,7569,6033,100,7341,6254,100,7096,6466,100,6838,6667,100,6568,6850,100,6289,7019,100,6002,7173,100,5748,7300,100,5456,7444,100,5160,7575,100,4860,7696,100,4672,7768,100,4521,7825,100,4332,7897,100,4180,7955,85,3991,8028,4,3839,8085,5,3649,8155,19,3497,8212,5,3306,8282,14,3154,8337,11,2963,8406,3,2811,8461,2,2659,8516,1] },
+        { dir: 1, halo: "242,150,40", rgb: "248,188,88", core: "255,238,188", pts: [7556,1164,19,7506,1222,48,7488,1313,87,7552,1447,100,7626,1544,100,7685,1645,100,7698,1753,100,7634,1889,100,7550,1976,100,7455,2054,100,7357,2127,100,7235,2233,100,7159,2328,100,7105,2435,100,7082,2552,100,7103,2710,100,7147,2824,100,7205,2932,100,7392,3201,100,7586,3461,100,7766,3736,100,7894,4001,100,8017,4300,100,8104,4608,100,8134,4932,100,8101,5261,100,8006,5573,100,7861,5862,100,7700,6093,100,7484,6336,100,7245,6560,100,6988,6765,100,6716,6950,100,6436,7121,100,6148,7279,100,5891,7408,100,5593,7545,100,5292,7674,100,4989,7798,100,4799,7874,100,4647,7933,100,4455,8002,100,4302,8056,100,4110,8125,83,3956,8180,20,3764,8250,47,3610,8305,38,3417,8373,10,3262,8426,9,3069,8492,36,2914,8544,13,2760,8596,2] },
+        { dir: -1, halo: "232,42,24", rgb: "252,78,42", core: "255,182,126", pts: [7569,1168,21,7532,1231,52,7535,1324,91,7618,1456,100,7690,1558,100,7733,1671,100,7728,1787,100,7650,1928,100,7567,2022,100,7480,2112,100,7395,2205,100,7299,2341,100,7251,2454,100,7234,2573,100,7255,2689,100,7326,2834,100,7394,2936,100,7465,3036,100,7667,3300,100,7853,3595,100,8015,3907,100,8134,4171,100,8236,4481,100,8286,4806,100,8273,5138,100,8185,5467,100,8045,5777,100,7862,6055,100,7674,6276,100,7441,6517,100,7197,6755,100,6941,6990,100,6664,7181,100,6372,7331,100,6075,7483,100,5810,7611,100,5503,7746,100,5193,7875,100,4881,8000,100,4685,8077,100,4529,8138,100,4332,8211,98,4174,8269,28,3977,8340,12,3819,8396,6,3621,8467,11,3462,8523,8,3264,8592,4,3106,8648,6,2907,8717,3,2749,8772,1,2591,8826,0] },
+        { dir: -1, halo: "212,22,20", rgb: "238,40,32", core: "255,134,98", pts: [7580,1169,23,7551,1236,55,7565,1330,92,7658,1464,100,7727,1569,100,7765,1684,100,7755,1802,100,7676,1949,100,7595,2049,100,7510,2144,100,7428,2242,100,7342,2385,100,7304,2505,100,7298,2629,100,7330,2753,100,7411,2906,100,7484,3013,100,7562,3115,100,7788,3362,100,7997,3633,100,8183,3922,100,8318,4181,100,8398,4519,100,8420,4860,100,8398,5198,100,8311,5533,100,8156,5835,100,7959,6106,100,7774,6344,100,7547,6608,100,7305,6861,100,7043,7082,100,6765,7276,100,6476,7457,100,6179,7627,100,5913,7767,100,5604,7919,100,5292,8063,100,4975,8200,100,4776,8280,100,4615,8337,100,4412,8397,95,4248,8440,23,4045,8498,4,3882,8550,4,3679,8617,4,3517,8670,4,3314,8737,4,3151,8789,4,2947,8854,3,2784,8906,2,2622,8957,0] },
+      ];
+      const SUB = 5;
+      const LEN = 12;
+      const heroImg = $(".hero__img img", heroArt);
 
-    const idx = (z) => (z <= 0 ? 0 : ((1 - 1 / (1 + P.d * z)) / (1 - P.kFar)) * (N - 1));
+      const cr = (p0, p1, p2, p3, u) =>
+        0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u);
 
-    function build() {
-      const r = cv.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = r.width;
-      H = r.height;
-      cv.width = Math.round(W * dpr);
-      cv.height = Math.round(H * dpr);
-      P = params();
-      P.kFar = 1 / (1 + P.d * P.len);
-
-      cv.parentElement.style.setProperty("--vx", `${P.vx * 100}%`);
-      cv.parentElement.style.setProperty("--hz", `${P.hz * 100}%`);
-      const w = (2 * Math.PI) / P.wl;
-      lanes = LANES.map((ln) => {
-        const L = { x: new Float32Array(N), y: new Float32Array(N), k: new Float32Array(N) };
-        for (let i = 0; i < N; i++) {
-          const kc = 1 - (i / (N - 1)) * (1 - P.kFar);
-          const z = (1 / kc - 1) / P.d;
-          const X = Math.sin(w * z + P.ph);
-          const slope = w * Math.cos(w * z + P.ph);
-          const inv = 1 / Math.hypot(1, slope);
-          const Xl = X + ln.o * P.half * inv;
-          const Zl = Math.max(z - ln.o * P.half * slope * inv, -0.6 / P.d);
-          const k = 1 / (1 + P.d * Zl);
-          L.x[i] = P.vx * W + Xl * k * P.sx;
-          L.y[i] = P.hz * H + ((P.near - P.hz) * H * (k - P.kFar)) / (1 - P.kFar);
-          L.k[i] = Math.min(1, k);
+      const geom = RAW_LANES.map((ln) => {
+        const n0 = ln.pts.length / 3;
+        const rx = new Float32Array(n0), ry = new Float32Array(n0), rv = new Float32Array(n0), rk = new Float32Array(n0);
+        for (let i = 0; i < n0; i++) {
+          rx[i] = ln.pts[i * 3] / 10000;
+          ry[i] = ln.pts[i * 3 + 1] / 10000;
+          rv[i] = ln.pts[i * 3 + 2] / 100;
+          rk[i] = K_RAW[i] / 100;
         }
-        return L;
+        const N = (n0 - 1) * SUB + 1;
+        const nx = new Float32Array(N), ny = new Float32Array(N), vis = new Float32Array(N), k = new Float32Array(N), z = new Float32Array(N);
+        let q = 0;
+        for (let i = 0; i < n0 - 1; i++) {
+          const i0 = Math.max(0, i - 1), i1 = i, i2 = i + 1, i3 = Math.min(n0 - 1, i + 2);
+          for (let s = 0; s < SUB; s++) {
+            const u = s / SUB;
+            nx[q] = cr(rx[i0], rx[i1], rx[i2], rx[i3], u);
+            ny[q] = cr(ry[i0], ry[i1], ry[i2], ry[i3], u);
+            vis[q] = rv[i1] + (rv[i2] - rv[i1]) * u;
+            k[q] = rk[i1] + (rk[i2] - rk[i1]) * u;
+            q++;
+          }
+        }
+        nx[q] = rx[n0 - 1]; ny[q] = ry[n0 - 1]; vis[q] = rv[n0 - 1]; k[q] = rk[n0 - 1];
+        let acc = 0;
+        for (let i = 1; i < N; i++) {
+          const ds = Math.hypot((nx[i] - nx[i - 1]) * 1.792, ny[i] - ny[i - 1]);
+          acc += ds / Math.max(0.22, k[i]);
+          z[i] = acc;
+        }
+        const inv = LEN / (acc || 1);
+        for (let i = 0; i < N; i++) z[i] *= inv;
+        return { N, nx, ny, vis, k, z, x: new Float32Array(N), y: new Float32Array(N) };
       });
 
-      base = d.createElement("canvas");
-      base.width = cv.width;
-      base.height = cv.height;
-      const b = base.getContext("2d");
-      b.setTransform(dpr, 0, 0, dpr, 0, 0);
-      b.lineJoin = "round";
-      const CH = 10;
-      lanes.forEach((L, li) => {
-        for (let i = 0; i < N - 1; i += CH) {
-          const j = Math.min(N - 1, i + CH);
-          const k = L.k[(i + j) >> 1];
-          b.beginPath();
-          b.moveTo(L.x[i], L.y[i]);
-          for (let q = i + 1; q <= j; q++) b.lineTo(L.x[q], L.y[q]);
-          b.strokeStyle = `rgba(${LANES[li].rgb},${(0.06 + 0.2 * k).toFixed(3)})`;
-          b.lineWidth = 0.6 + 1.6 * k;
-          b.stroke();
-          b.strokeStyle = `rgba(${LANES[li].rgb},${(0.012 + 0.045 * k).toFixed(3)})`;
-          b.lineWidth = 3 + 13 * k;
-          b.stroke();
+      const comets = [
+
+        { li: 0, z0: 0.14, v: 0.92, len: 2.35 },
+        { li: 0, z0: 0.64, v: 0.84, len: 2.05 },
+        { li: 1, z0: 0.37, v: 0.98, len: 2.55 },
+        { li: 1, z0: 0.86, v: 0.80, len: 1.95 },
+
+        { li: 2, z0: 0.24, v: 0.86, len: 2.35 },
+        { li: 2, z0: 0.74, v: 0.94, len: 2.00 },
+        { li: 3, z0: 0.05, v: 0.78, len: 2.65 },
+        { li: 3, z0: 0.54, v: 0.90, len: 2.20 },
+      ];
+
+      let W = 0, H = 0, dpr = 1, pxScale = 1, ready = false;
+      let raf = 0, seen = true, last = 0, clock = 0;
+
+      function parseObjPos(el) {
+        const s = (el ? getComputedStyle(el).objectPosition : "72% 50%").trim().split(/\s+/);
+        const toFrac = (tok, fb) => (tok && tok.endsWith("%") ? parseFloat(tok) / 100 : fb);
+        return [toFrac(s[0], 0.72), toFrac(s[1], 0.5)];
+      }
+
+      function build() {
+        W = cv.clientWidth;
+        H = cv.clientHeight;
+        if (!W || !H) return;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+        const nw = heroImg && heroImg.naturalWidth ? heroImg.naturalWidth : 3840;
+        const nh = heroImg && heroImg.naturalHeight ? heroImg.naturalHeight : 2143;
+        const isMob = nw < nh;
+        const [ox, oy] = parseObjPos(heroImg);
+        const sc = Math.max(W / nw, H / nh);
+        const rw = nw * sc, rh = nh * sc;
+        const offX = (W - rw) * ox, offY = (H - rh) * oy;
+        pxScale = Math.max(0.55, Math.min(1.55, rw / (isMob ? 740 : 1720)));
+        const [cx0, cy0, cx1, cy1] = CROP_M;
+        const cw = cx1 - cx0, ch = cy1 - cy0;
+        for (const G of geom) {
+          for (let i = 0; i < G.N; i++) {
+            const u = isMob ? (G.nx[i] - cx0) / cw : G.nx[i];
+            const v = isMob ? (G.ny[i] - cy0) / ch : G.ny[i];
+            G.x[i] = offX + u * rw;
+            G.y[i] = offY + v * rh;
+          }
+        }
+        ready = true;
+      }
+
+      function zToIdx(G, zVal) {
+        if (zVal <= 0) return 0;
+        if (zVal >= LEN) return G.N - 1;
+        let lo = 0, hi = G.N - 1;
+        while (lo + 1 < hi) {
+          const mid = (lo + hi) >> 1;
+          if (G.z[mid] <= zVal) lo = mid;
+          else hi = mid;
+        }
+        const span = G.z[hi] - G.z[lo];
+        return lo + (span > 1e-6 ? (zVal - G.z[lo]) / span : 0);
+      }
+
+      function samplePt(G, f) {
+        const i0 = Math.max(0, Math.min(G.N - 1, Math.floor(f)));
+        const i1 = Math.min(G.N - 1, i0 + 1);
+        const t = f - i0;
+        return [
+          G.x[i0] + (G.x[i1] - G.x[i0]) * t,
+          G.y[i0] + (G.y[i1] - G.y[i0]) * t,
+          G.k[i0] + (G.k[i1] - G.k[i0]) * t,
+          G.vis[i0] + (G.vis[i1] - G.vis[i0]) * t,
+        ];
+      }
+
+      function seg(G, a, b) {
+        a = Math.max(0, a);
+        b = Math.min(G.N - 1, b);
+        if (b - a < 0.01) return false;
+        const i0 = Math.floor(a), i1 = Math.floor(b);
+        const n0 = Math.min(i0 + 1, G.N - 1), n1 = Math.min(i1 + 1, G.N - 1);
+        ctx.moveTo(G.x[i0] + (G.x[n0] - G.x[i0]) * (a - i0), G.y[i0] + (G.y[n0] - G.y[i0]) * (a - i0));
+        for (let i = i0 + 1; i <= i1; i++) ctx.lineTo(G.x[i], G.y[i]);
+        ctx.lineTo(G.x[i1] + (G.x[n1] - G.x[i1]) * (b - i1), G.y[i1] + (G.y[n1] - G.y[i1]) * (b - i1));
+        return true;
+      }
+
+      function draw(t) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineCap = "butt";
+        ctx.lineJoin = "round";
+        const M = 22;
+        for (const c of comets) {
+          const ln = RAW_LANES[c.li], G = geom[c.li];
+          const span = LEN + c.len;
+          const u = (((c.z0 * span + c.v * t) % span) + span) % span;
+
+          const head = ln.dir > 0 ? u : LEN - u;
+          const tail = ln.dir > 0 ? u - c.len : head + c.len;
+          for (let m = 0; m < M; m++) {
+            const za = tail + (head - tail) * (m / M);
+            const zb = tail + (head - tail) * ((m + 1) / M);
+            const zLo = Math.min(za, zb), zHi = Math.max(za, zb);
+            if (zHi <= 0 || zLo >= LEN) continue;
+            const ia = zToIdx(G, zLo), ib = zToIdx(G, zHi);
+            const mid = Math.max(0, Math.min(G.N - 1, Math.round((ia + ib) * 0.5)));
+            const v = G.vis[mid];
+            if (v < 0.02) continue;
+            const k = G.k[mid];
+            const frac = (m + 0.5) / M;
+            const taper = 0.28 + 0.72 * Math.sqrt(frac);
+            const a = Math.pow(frac, 1.9) * (0.35 + 0.65 * k) * v;
+            ctx.beginPath();
+            if (!seg(G, ia, ib)) continue;
+
+            ctx.strokeStyle = `rgba(${ln.halo},${(a * 0.20).toFixed(3)})`;
+            ctx.lineWidth = (5.5 + 11.5 * k) * taper * pxScale;
+            ctx.stroke();
+
+            ctx.strokeStyle = `rgba(${ln.rgb},${(a * 0.54).toFixed(3)})`;
+            ctx.lineWidth = (1.8 + 3.6 * k) * taper * pxScale;
+            ctx.stroke();
+
+            if (frac > 0.3) {
+              const ac = Math.pow((frac - 0.3) / 0.7, 1.4) * (0.4 + 0.6 * k) * v;
+              ctx.strokeStyle = `rgba(${ln.core},${(ac * 0.92).toFixed(3)})`;
+              ctx.lineWidth = (0.8 + 1.6 * k) * taper * pxScale;
+              ctx.stroke();
+            }
+          }
+
+          if (head > 0 && head < LEN) {
+            const [hx, hy, hk, hv] = samplePt(G, zToIdx(G, head));
+            if (hv > 0.04) {
+              const rad = (6.5 + 13 * hk) * pxScale;
+              const grd = ctx.createRadialGradient(hx, hy, 0, hx, hy, rad);
+              grd.addColorStop(0, `rgba(${ln.core},${(0.88 * hv).toFixed(3)})`);
+              grd.addColorStop(0.26, `rgba(${ln.rgb},${(0.42 * hv).toFixed(3)})`);
+              grd.addColorStop(0.6, `rgba(${ln.halo},${(0.14 * hv).toFixed(3)})`);
+              grd.addColorStop(1, `rgba(${ln.halo},0)`);
+              ctx.fillStyle = grd;
+              ctx.beginPath();
+              ctx.arc(hx, hy, rad, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      function frame(now) {
+        raf = 0;
+        if (!seen || d.hidden || reduce.matches) return;
+        clock += Math.min(64, now - (last || now)) / 1000;
+        last = now;
+        draw(clock);
+        raf = requestAnimationFrame(frame);
+      }
+      function start() {
+        if (!ready) return;
+        if (reduce.matches) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          return;
+        }
+        last = 0;
+        if (!raf) raf = requestAnimationFrame(frame);
+      }
+      const rebuild = () => {
+        build();
+        if (ready) (reduce.matches || !seen) ? start() : start();
+      };
+      if (heroImg) heroImg.addEventListener("load", rebuild);
+      if ("ResizeObserver" in window) new ResizeObserver(rebuild).observe(cv.parentElement || cv);
+      else addEventListener("resize", rebuild);
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver((es) => {
+          seen = es[0].isIntersecting;
+          if (seen && ready) start();
+        }).observe(heroArt);
+      }
+      d.addEventListener("visibilitychange", () => !d.hidden && ready && start());
+      reduce.addEventListener?.("change", () => ready && start());
+      rebuild();
+    } else {
+
+      const N = 340;
+      const LANES = [
+        { o: -1.0, dir: -1, rgb: "255,233,188" },
+        { o: -0.42, dir: -1, rgb: "226,186,112" },
+        { o: 0.42, dir: 1, rgb: "232,68,48" },
+        { o: 1.0, dir: 1, rgb: "184,40,28" },
+      ];
+      let W = 0, H = 0, dpr = 1, P = null, lanes = [], base = null;
+      let raf = 0, seen = true, last = 0, clock = 0;
+
+      const params = () =>
+        H > W * 1.05
+          ? { vx: 0.62, hz: 0.2, near: 1.03, sx: W * 0.62, len: 11, d: 0.62, wl: 3.5, ph: 2.0, half: 0.2 }
+          : { vx: 0.775, hz: 0.14, near: 1.12, sx: W * 0.27, len: 12, d: 0.6, wl: 3.7, ph: 2.3, half: 0.16 };
+
+      const idx = (z) => (z <= 0 ? 0 : ((1 - 1 / (1 + P.d * z)) / (1 - P.kFar)) * (N - 1));
+
+      function build() {
+        const r = cv.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = r.width;
+        H = r.height;
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+        P = params();
+        P.kFar = 1 / (1 + P.d * P.len);
+        cv.parentElement.style.setProperty("--vx", `${P.vx * 100}%`);
+        cv.parentElement.style.setProperty("--hz", `${P.hz * 100}%`);
+        const w = (2 * Math.PI) / P.wl;
+        lanes = LANES.map((ln) => {
+          const L = { x: new Float32Array(N), y: new Float32Array(N), k: new Float32Array(N) };
+          for (let i = 0; i < N; i++) {
+            const kc = 1 - (i / (N - 1)) * (1 - P.kFar);
+            const z = (1 / kc - 1) / P.d;
+            const X = Math.sin(w * z + P.ph);
+            const slope = w * Math.cos(w * z + P.ph);
+            const inv = 1 / Math.hypot(1, slope);
+            const Xl = X + ln.o * P.half * inv;
+            const Zl = Math.max(z - ln.o * P.half * slope * inv, -0.6 / P.d);
+            const k = 1 / (1 + P.d * Zl);
+            L.x[i] = P.vx * W + Xl * k * P.sx;
+            L.y[i] = P.hz * H + ((P.near - P.hz) * H * (k - P.kFar)) / (1 - P.kFar);
+            L.k[i] = Math.min(1, k);
+          }
+          return L;
+        });
+        base = d.createElement("canvas");
+        base.width = cv.width;
+        base.height = cv.height;
+        const b = base.getContext("2d");
+        b.setTransform(dpr, 0, 0, dpr, 0, 0);
+        b.lineJoin = "round";
+        const CH = 10;
+        lanes.forEach((L, li) => {
+          for (let i = 0; i < N - 1; i += CH) {
+            const j = Math.min(N - 1, i + CH);
+            const k = L.k[(i + j) >> 1];
+            b.beginPath();
+            b.moveTo(L.x[i], L.y[i]);
+            for (let q = i + 1; q <= j; q++) b.lineTo(L.x[q], L.y[q]);
+            b.strokeStyle = `rgba(${LANES[li].rgb},${(0.06 + 0.2 * k).toFixed(3)})`;
+            b.lineWidth = 0.6 + 1.6 * k;
+            b.stroke();
+            b.strokeStyle = `rgba(${LANES[li].rgb},${(0.012 + 0.045 * k).toFixed(3)})`;
+            b.lineWidth = 3 + 13 * k;
+            b.stroke();
+          }
+        });
+      }
+
+      function seg(L, a, b) {
+        a = Math.max(0, a);
+        b = Math.min(N - 1, b);
+        if (b - a < 0.01) return false;
+        const i0 = Math.floor(a), i1 = Math.floor(b);
+        const n0 = Math.min(i0 + 1, N - 1), n1 = Math.min(i1 + 1, N - 1);
+        ctx.moveTo(L.x[i0] + (L.x[n0] - L.x[i0]) * (a - i0), L.y[i0] + (L.y[n0] - L.y[i0]) * (a - i0));
+        for (let i = i0 + 1; i <= i1; i++) ctx.lineTo(L.x[i], L.y[i]);
+        ctx.lineTo(L.x[i1] + (L.x[n1] - L.x[i1]) * (b - i1), L.y[i1] + (L.y[n1] - L.y[i1]) * (b - i1));
+        return true;
+      }
+
+      const comets = [];
+      LANES.forEach((ln, li) => {
+        for (let c = 0; c < 3; c++) {
+          comets.push({ li, z0: c / 3 + li * 0.17, v: 1.0 + ((li * 7 + c * 3) % 5) * 0.12, len: 1.5 + ((li + c) % 3) * 0.5 });
         }
       });
-    }
 
-    function seg(L, a, b) {
-      a = Math.max(0, a);
-      b = Math.min(N - 1, b);
-      if (b - a < 0.01) return false;
-      const i0 = Math.floor(a), i1 = Math.floor(b);
-      const n0 = Math.min(i0 + 1, N - 1), n1 = Math.min(i1 + 1, N - 1);
-      ctx.moveTo(L.x[i0] + (L.x[n0] - L.x[i0]) * (a - i0), L.y[i0] + (L.y[n0] - L.y[i0]) * (a - i0));
-      for (let i = i0 + 1; i <= i1; i++) ctx.lineTo(L.x[i], L.y[i]);
-      ctx.lineTo(L.x[i1] + (L.x[n1] - L.x[i1]) * (b - i1), L.y[i1] + (L.y[n1] - L.y[i1]) * (b - i1));
-      return true;
-    }
-
-    const comets = [];
-    LANES.forEach((ln, li) => {
-      for (let c = 0; c < 3; c++) {
-        comets.push({ li, z0: c / 3 + li * 0.17, v: 1.0 + ((li * 7 + c * 3) % 5) * 0.12, len: 1.5 + ((li + c) % 3) * 0.5 });
-      }
-    });
-
-    function draw(t) {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
-      ctx.globalCompositeOperation = "source-over";
-      if (base) ctx.drawImage(base, 0, 0, W, H);
-      ctx.globalCompositeOperation = "lighter";
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      const M = 9;
-      for (const c of comets) {
-        const ln = LANES[c.li], L = lanes[c.li];
-        const span = P.len + c.len;
-        const u = (((c.z0 * span + c.v * t) % span) + span) % span;
-        const head = ln.dir > 0 ? u : P.len - u;
-        const tail = ln.dir > 0 ? u - c.len : head + c.len;
-        for (let m = 0; m < M; m++) {
-          const za = tail + (head - tail) * (m / M);
-          const zb = tail + (head - tail) * ((m + 1) / M);
-          const ia = idx(Math.min(za, zb)), ib = idx(Math.max(za, zb));
-          const k = L.k[Math.max(0, Math.min(N - 1, Math.round((ia + ib) / 2)))];
-          const a = Math.pow((m + 1) / M, 1.7) * (0.3 + 0.7 * k);
-          ctx.beginPath();
-          if (!seg(L, ia, ib)) continue;
-          ctx.strokeStyle = `rgba(${ln.rgb},${(a * 0.17).toFixed(3)})`;
-          ctx.lineWidth = 4 + 11 * k;
-          ctx.stroke();
-          ctx.strokeStyle = `rgba(${ln.rgb},${(a * 0.95).toFixed(3)})`;
-          ctx.lineWidth = 0.9 + 2.3 * k;
-          ctx.stroke();
+      function draw(t) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalCompositeOperation = "source-over";
+        if (base) ctx.drawImage(base, 0, 0, W, H);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        const M = 9;
+        for (const c of comets) {
+          const ln = LANES[c.li], L = lanes[c.li];
+          const span = P.len + c.len;
+          const u = (((c.z0 * span + c.v * t) % span) + span) % span;
+          const head = ln.dir > 0 ? u : P.len - u;
+          const tail = ln.dir > 0 ? u - c.len : head + c.len;
+          for (let m = 0; m < M; m++) {
+            const za = tail + (head - tail) * (m / M);
+            const zb = tail + (head - tail) * ((m + 1) / M);
+            const ia = idx(Math.min(za, zb)), ib = idx(Math.max(za, zb));
+            const k = L.k[Math.max(0, Math.min(N - 1, Math.round((ia + ib) / 2)))];
+            const a = Math.pow((m + 1) / M, 1.7) * (0.3 + 0.7 * k);
+            ctx.beginPath();
+            if (!seg(L, ia, ib)) continue;
+            ctx.strokeStyle = `rgba(${ln.rgb},${(a * 0.17).toFixed(3)})`;
+            ctx.lineWidth = 4 + 11 * k;
+            ctx.stroke();
+            ctx.strokeStyle = `rgba(${ln.rgb},${(a * 0.95).toFixed(3)})`;
+            ctx.lineWidth = 0.9 + 2.3 * k;
+            ctx.stroke();
+          }
         }
       }
-    }
 
-    function frame(now) {
-      raf = 0;
-      if (!seen || d.hidden) return;
-      clock += Math.min(64, now - (last || now)) / 1000;
-      last = now;
-      draw(clock);
-      raf = requestAnimationFrame(frame);
-    }
-    function start() {
-      if (reduce.matches) {
-        draw(2.6);
-        return;
+      function frame(now) {
+        raf = 0;
+        if (!seen || d.hidden) return;
+        clock += Math.min(64, now - (last || now)) / 1000;
+        last = now;
+        draw(clock);
+        raf = requestAnimationFrame(frame);
       }
-      last = 0;
-      if (!raf) raf = requestAnimationFrame(frame);
+      function start() {
+        if (reduce.matches) {
+          draw(2.6);
+          return;
+        }
+        last = 0;
+        if (!raf) raf = requestAnimationFrame(frame);
+      }
+      const rebuild = () => {
+        build();
+        if (P) (reduce.matches || !seen) ? draw(clock || 2.6) : start();
+      };
+      if ("ResizeObserver" in window) new ResizeObserver(rebuild).observe(cv);
+      else addEventListener("resize", rebuild);
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver((es) => {
+          seen = es[0].isIntersecting;
+          if (seen && P) start();
+        }).observe(cv);
+      }
+      d.addEventListener("visibilitychange", () => !d.hidden && P && start());
+      reduce.addEventListener?.("change", () => P && start());
+      rebuild();
     }
-    const rebuild = () => {
-      build();
-      if (P) (reduce.matches || !seen) ? draw(clock || 2.6) : start();
-    };
-    if ("ResizeObserver" in window) new ResizeObserver(rebuild).observe(cv);
-    else addEventListener("resize", rebuild);
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver((es) => {
-        seen = es[0].isIntersecting;
-        if (seen && P) start();
-      }).observe(cv);
-    }
-    d.addEventListener("visibilitychange", () => !d.hidden && P && start());
-    reduce.addEventListener?.("change", () => P && start());
-    rebuild();
   }
 
   const dataEl = $("#shop-data");

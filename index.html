@@ -27,7 +27,7 @@
 <link rel="preload" href="./fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./art/hero-m.webp" as="image" type="image/webp" media="(max-width: 699px)" fetchpriority="high">
 <link rel="preload" href="./art/hero.webp" as="image" type="image/webp" media="(min-width: 700px)" fetchpriority="high">
-<link rel="stylesheet" href="./styles.css?v=767e5a5b">
+<link rel="stylesheet" href="./styles.css?v=aa641247">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://one-made.com/#brand","name":"ONE-MADE","alternateName":["ONE MADE","ONEMADE"],"url":"https://one-made.com/","logo":"https://one-made.com/apple-touch-icon.png","email":"orders@one-made.com","sameAs":["https://t.me/make1ive"],"address":{"@type":"PostalAddress","addressLocality":"Chicago","addressRegion":"IL","addressCountry":"US"}},{"@type":"WebSite","@id":"https://one-made.com/#website","name":"ONE-MADE","alternateName":["ONE MADE","ONEMADE"],"url":"https://one-made.com/","description":"Custom EUC parts, accessories, and upgrades — trolley handles, seats, and CNC suspension upgrades for electric unicycles. Built in Chicago.","publisher":{"@id":"https://one-made.com/#brand"}}]}</script>
 <script>document.documentElement.className="js"</script>
 </head>
@@ -49,8 +49,7 @@
 </header>
 <main id="main">
 <section class="hero hero--art" aria-labelledby="hero-h">
-  <picture class="hero__img" aria-hidden="true"><source media="(max-width: 699px)" srcset="./art/hero-m.webp" type="image/webp"><img src="./art/hero.webp" alt="" width="3840" height="2143" fetchpriority="high" decoding="async"></picture>
-  <canvas class="hero__fx" data-trails aria-hidden="true"></canvas>
+  <div class="hero__img" aria-hidden="true"><div class="hero__pan"><picture><source media="(max-width: 699px)" srcset="./art/hero-m.webp" type="image/webp"><img src="./art/hero.webp" alt="" width="3840" height="2143" fetchpriority="high" decoding="async"></picture><canvas class="hero__fx" data-trails></canvas></div></div>
   <div class="hero__shade" aria-hidden="true"></div>
   <div class="wrap hero__in">
     <p class="kicker hero__k">Begode Blitz <b>/</b> Blitz Pro <b>/</b> Falcon Pro</p>
@@ -147,10 +146,10 @@
       </figure>
     </header>
     <ol class="flow">
-      <li class="rv"><p class="flow__n">01</p><h3>Model</h3><p>Every part starts on the wheel's own geometry. Lines follow the bodywork, so the finished part reads as original equipment.</p></li>
-      <li class="rv"><p class="flow__n">02</p><h3>Engineer</h3><p>Fits are measured, not guessed. Mounting points, clearances, and screw seats are checked against the real wheel, down to a full 3D scan.</p></li>
-      <li class="rv"><p class="flow__n">03</p><h3>Build</h3><p>Printed in-house in Chicago on tuned profiles, or CNC-machined where metal belongs. TPU where a part should give, nylon, carbon, and 7075 aluminum where it should not.</p></li>
-      <li class="rv"><p class="flow__n">04</p><h3>Prove</h3><p>A part is never released after its first test. It goes through weeks of real-world riding, testing, and inspection; until then it stays in development.</p></li>
+      <li class="rv"><p class="flow__n">01</p><div><h3>Scan</h3><p>Every fit is measured against the real wheel, down to a full 3D scan. Mounting points, clearances, and screw seats are checked before modeling begins.</p></div></li>
+      <li class="rv"><p class="flow__n">02</p><div><h3>Design</h3><p>Parts are modeled directly on the wheel's own geometry. Lines follow the bodywork so the finished upgrade reads as original equipment.</p></div></li>
+      <li class="rv"><p class="flow__n">03</p><div><h3>Build</h3><p>Printed in-house in Chicago on tuned profiles, or CNC-machined where metal belongs. TPU where a part should give; nylon, carbon, and 7075 aluminum where it should not.</p></div></li>
+      <li class="rv"><p class="flow__n">04</p><div><h3>Test</h3><p>Nothing ships after a first print. Every part goes through weeks of real-world riding and inspection; until it holds up, it stays in development.</p></div></li>
     </ol>
   </div>
 </section>
@@ -218,6 +217,6 @@
   </div>
 </footer>
 <script type="application/json" id="shop-data">{"brand":"ONE-MADE","email":"orders@one-made.com","payTo":{"Zelle":{"name":"Maksim Belozerov","handle":"orders@one-made.com"},"PayPal":{"name":"Maksim Belozerov","handle":"orders@one-made.com"}},"ordersKey":"105ac0d5-4688-4542-a29d-a545bd680711","telegram":"https://t.me/make1ive","parts":[{"slug":"falcon-pro-retractable-handle","name":"Begode Falcon Pro Retractable Handle","status":"available","variants":[],"price":239,"path":"parts/falcon-pro-retractable-handle/","thumb":"thumbs/falcon-pro-retractable-handle.webp","thumbW":320,"thumbH":320},{"slug":"blitz-handle-kit","name":"Begode Blitz Handle Kit","status":"development","variants":[],"price":null,"path":"parts/blitz-handle-kit/","thumb":"photos/blitz-handle-kit/01-side-silhouette.webp","thumbW":1440,"thumbH":1920},{"slug":"blitz-split-seat-kit","name":"Begode Blitz Split Seat Kit","status":"development","variants":[],"price":null,"path":"parts/blitz-split-seat-kit/","thumb":"photos/blitz-split-seat-kit/01-top-view.webp","thumbW":1440,"thumbH":1920},{"slug":"blitz-suspension-linkage-kit","name":"Begode Blitz Suspension Linkage Kit","status":"development","variants":["Blitz 134V","Blitz Pro 168V"],"price":null,"path":"parts/blitz-suspension-linkage-kit/","thumb":"photos/blitz-suspension-linkage-kit/01-red-fluted-glass.webp","thumbW":1440,"thumbH":1920}]}</script>
-<script src="./app.js?v=767e5a5b" defer></script>
+<script src="./app.js?v=aa641247" defer></script>
 </body>
 </html>
