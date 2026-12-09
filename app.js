@@ -680,7 +680,12 @@
       const im = el("img");
       im.src = base + p.thumb;
       im.alt = "";
+      if (p.thumbW && p.thumbH) {
+        im.width = p.thumbW;
+        im.height = p.thumbH;
+      }
       im.loading = "lazy";
+      im.decoding = "async";
       img.append(im);
     }
     const main = el("div", "cline__main");
@@ -692,6 +697,8 @@
       const lab = el("label", "cline__var");
       lab.append(el("span", "vh", "Version"));
       const sel = el("select");
+      sel.id = `cart-var-${i}`;
+      sel.name = `variant-${p.slug}`;
       sel.append(...p.variants.map((v) => new Option(v, v, false, v === x.variant)));
       sel.addEventListener("change", () => {
         x.variant = sel.value;
@@ -709,7 +716,15 @@
     minus.type = plus.type = "button";
     minus.setAttribute("aria-label", "One less");
     plus.setAttribute("aria-label", "One more");
-    Object.assign(inp, { type: "number", min: "1", max: String(QMAX), value: String(x.qty), inputMode: "numeric" });
+    Object.assign(inp, {
+      id: `cart-qty-${i}`,
+      name: `qty-${p.slug}`,
+      type: "number",
+      min: "1",
+      max: String(QMAX),
+      value: String(x.qty),
+      inputMode: "numeric",
+    });
     inp.setAttribute("aria-label", `Quantity, ${p.name}`);
 
     const minusLabel = () => minus.setAttribute("aria-label", x.qty <= 1 ? `Remove ${p.name}` : "One less");
@@ -931,7 +946,7 @@
             headers: { "Content-Type": "application/json", Accept: "application/json" },
             body: JSON.stringify({
               access_key: data.ordersKey,
-              subject: `Payment sent: ${o.id} · ${o.totalText} · ${o.method}`,
+              subject: `New order ${o.id}`,
               from_name: data.brand,
               replyto: o.customer.email,
               botcheck: "",
