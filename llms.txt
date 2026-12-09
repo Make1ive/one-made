@@ -1,0 +1,61 @@
+# ONE-MADE
+
+> Custom EUC parts, accessories, and upgrades — trolley handles, seats, and CNC suspension upgrades for electric unicycles. Built in Chicago.
+
+- Website: https://one-made.com/
+- Location: Chicago, IL
+- Production: Modeled, engineered, and built in-house in small batches (TPU 64D, TPU 85A, PA6-CF carbon-fiber-reinforced nylon, CNC 7075 aluminum).
+- Shipping: Free US shipping included in the price; ships to Europe on request.
+- Payment: Direct Zelle or PayPal (Friends & Family, no payment comments, no checkout markup).
+- Ordering: Add to cart -> enter US shipping details -> send direct payment -> receive email confirmation and tracking number.
+
+## Wheels
+- [Begode Falcon Pro Parts](https://one-made.com/wheels/begode-falcon-pro/): Retractable Handle
+- [Begode Blitz 134V and Begode Blitz Pro 168V Parts](https://one-made.com/wheels/begode-blitz/): Handle Kit, Split Seat Kit, Suspension Linkage Kit
+
+## Parts
+### [Begode Falcon Pro Retractable Handle](https://one-made.com/parts/falcon-pro-retractable-handle/)
+- Fits: Begode Falcon Pro
+- Status: Available — $239 (free US shipping)
+- Materials: TPU 64D, aluminum
+- Summary: Retractable trolley handle upgrade for the Begode Falcon Pro EUC. Impact-resistant TPU 64D accessory, keeps stock brake light intact. Free US shipping.
+- Handle height: 39.1 in extended (vs 26.3 in stock lid handle)
+- Folded dimensions: 11.5 × 8.0 × 3.2 in; weight: 2 lb
+- Keeps stock brake light intact; use the brake light handle (not the retractable handle) to lift the wheel or climb stairs
+- Feature: Released: installed, ridden, and inspected on the Begode Falcon Pro
+- Feature: Modeled, engineered, and printed in-house in TPU 64D
+- Feature: Free shipping across the US from Chicago
+- Feature: Ships to Europe on request
+- Installation: Unplug the brake light -> Mount the retractable handle -> Route the wire and reinstall the brake light
+- Independent review: [PEV Point of View on YouTube](https://www.youtube.com/shorts/Kn2RO-H1_BE) ("I need to show you this accessory that has changed my relationship with the Falcon Pro.")
+### [Begode Blitz Handle Kit](https://one-made.com/parts/blitz-handle-kit/)
+- Fits: Begode Blitz / Blitz Pro
+- Status: In development (waitlist open)
+- Materials: TPU 64D, PA6-CF (carbon-fiber-reinforced nylon)
+- Summary: Custom Begode Blitz handle upgrade with forward screen relocation for 134V Blitz and Begode Blitz Pro 168V EUC. Knee clearance, TPU 64D & PA6-CF build.
+- Feature: Forward-shifted handle and display — frees up room to sit further forward
+- Feature: Narrower side profile along the shell so your knees stay clear of the handle
+- Feature: Comfortable, natural grip
+- Feature: Crash-resistant build protecting the display and headlight
+### [Begode Blitz Split Seat Kit](https://one-made.com/parts/blitz-split-seat-kit/)
+- Fits: Begode Blitz / Blitz Pro
+- Status: In development (waitlist open)
+- Materials: TPU 85A, TPU 64D (folding handle latches)
+- Summary: Custom Begode Blitz seat and Begode Blitz Pro seat (134V / 168V EUC). Two-piece TPU 85A split seat upgrade — keeps stock folding handle usable, no Velcro.
+- Feature: Full stock folding handle functionality kept intact
+- Feature: Shaped to the wheel's ergonomics so it stays clear of your knees
+- Feature: Soft, comfortable seating with a grippy, non-slip surface
+- Feature: Lightweight build that avoids adding excess weight up top
+### [Begode Blitz Suspension Linkage Kit](https://one-made.com/parts/blitz-suspension-linkage-kit/)
+- Fits: Begode Blitz / Blitz Pro (Blitz 134V / Blitz Pro 168V)
+- Status: In development (waitlist open)
+- Materials: 7075 aluminum, MAX bearings, custom bushings
+- Summary: Begode Blitz suspension upgrade — progressive CNC 7075 linkage for 134V Blitz and Begode Blitz Pro 168V EUC. MAX bearings, lower leverage ratio, valve access.
+- Feature: Lower leverage ratio with a progressive curve that ramps up deep in the stroke — handles jumps and hard riding without bottoming out
+- Feature: Dialed-in bump-stop fitment for increased usable suspension travel
+- Feature: Eliminates harsh slamming into the bumpers and clunking on drops
+- Feature: Quick, unobstructed access to aftermarket air shock valves for easy tuning
+
+## Optional
+- [Email](mailto:orders@one-made.com): order questions, Europe shipping quotes, and part inquiries
+- [Telegram](https://t.me/make1ive): direct messages to the maker
