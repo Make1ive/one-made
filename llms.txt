@@ -18,12 +18,13 @@
 - Fits: Begode Falcon Pro
 - Status: Available — $239 (free US shipping)
 - Materials: TPU 64D, aluminum
-- Summary: Retractable trolley handle upgrade for the Begode Falcon Pro EUC. Impact-resistant TPU 64D accessory, keeps stock brake light intact. Free US shipping.
+- Summary: Retractable trolley handle upgrade for the Begode Falcon Pro EUC. Aluminum telescoping rails in a TPU 64D housing; keeps stock brake light. Free US shipping.
+- Construction: aluminum telescoping rails inside an impact-resistant TPU 64D housing
 - Handle height: 39.1 in extended (vs 26.3 in stock lid handle)
 - Folded dimensions: 11.5 × 8.0 × 3.2 in; weight: 2 lb
 - Keeps stock brake light intact; use the brake light handle (not the retractable handle) to lift the wheel or climb stairs
 - Feature: Released: installed, ridden, and inspected on the Begode Falcon Pro
-- Feature: Modeled, engineered, and printed in-house in TPU 64D
+- Feature: Aluminum telescoping rails inside an in-house printed TPU 64D housing
 - Feature: Free shipping across the US from Chicago
 - Feature: Ships to Europe on request
 - Installation: Unplug the brake light -> Mount the retractable handle -> Route the wire and reinstall the brake light
