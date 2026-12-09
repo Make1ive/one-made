@@ -896,6 +896,35 @@
   const cartEl = $("[data-cart]");
 
   let cartLocked = false;
+  let shipState = { zone: "US", country: "US", countryName: "United States", perItem: 0 };
+  function paintSummary(items) {
+    if (!cartEl) return;
+    const sumEl = $("[data-cart-sum]", cartEl);
+    const partsEl = $("[data-cart-parts]", cartEl);
+    const shipEl = $("[data-cart-ship]", cartEl);
+    const totRow = $("[data-cart-total-row]", cartEl);
+    const totEl = $("[data-cart-total]", cartEl);
+    const qty = cartCount(items);
+    const shipFee = shipState.perItem * qty;
+    const hasShip = shipFee > 0;
+    if (partsEl) partsEl.textContent = cartTotal(items);
+    if (shipEl) {
+      if (!hasShip) shipEl.textContent = "Free shipping in the US";
+      else {
+        const area = shipState.zone === "CA" ? "Canada" : "Europe";
+        shipEl.textContent = qty > 1 ? `${money(shipFee)} (${area}, ${qty} × $${shipState.perItem})` : `${money(shipFee)} (${area})`;
+      }
+    }
+    if (sumEl) sumEl.classList.toggle("has-ship", hasShip);
+    if (totRow) totRow.hidden = !hasShip;
+    if (totEl) {
+      if (items.some((x) => partBy(x.slug).price == null)) totEl.textContent = "On request";
+      else {
+        const sub = items.reduce((s, x) => s + partBy(x.slug).price * x.qty, 0);
+        totEl.textContent = hasShip ? `${money(sub + shipFee)} USD` : money(sub);
+      }
+    }
+  }
   function paintCart(items) {
     if (!cartEl) return;
     const base = cartEl.dataset.root || "";
@@ -905,7 +934,7 @@
     const empty = !items.length;
     $("[data-cart-empty]", cartEl).hidden = !empty;
     $("[data-cart-sum]", cartEl).hidden = empty;
-    $("[data-cart-total]", cartEl).textContent = cartTotal(items);
+    paintSummary(items);
   }
   function cartLine(items, x, i, base) {
     const p = partBy(x.slug);
@@ -976,7 +1005,7 @@
       cartStore(items);
       paintCount(items);
       paintBox(items);
-      $("[data-cart-total]", cartEl).textContent = cartTotal(items);
+      paintSummary(items);
     };
     const remove = () => {
       items.splice(i, 1);
@@ -1083,7 +1112,8 @@
 
       const sendLine = (o, via) => {
         const to = data.payTo[o.method] || {};
-        const line = `Send ${o.totalText}${via ? ` with ${o.method}` : ""} to ${to.handle || to.name || "—"}.`;
+        const amt = o.zone && o.zone !== "US" ? `${o.totalText} USD` : o.totalText;
+        const line = `Send ${amt}${via ? ` with ${o.method}` : ""} to ${to.handle || to.name || "—"}.`;
         return to.handle && to.name ? `${line} The recipient's name is ${to.name}.` : line;
       };
       const show = (step) => {
@@ -1092,13 +1122,106 @@
         cartEl.closest(".order")?.classList.toggle("is-done", step === "done");
         cartPaint();
       };
+      const countrySel = form.elements.country;
+      const phoneWrap = $("[data-co-phone-wrap]", form);
+      const stUsWrap = $("[data-co-state-us]", form);
+      const stCaWrap = $("[data-co-state-ca]", form);
+      const stEuWrap = $("[data-co-state-eu]", form);
+      const zipLabel = $("[data-co-zip-label]", form);
+      const zipInput = form.elements.zip;
+      const intlNote = $("[data-co-intl-note]", form);
+      const shipRates = { ca: data.shipping?.ca ?? 15, eu: data.shipping?.eu ?? 25 };
+
+      function syncCountry(keepPay) {
+        const code = countrySel ? countrySel.value || "US" : "US";
+        const zone = code === "US" ? "US" : code === "CA" ? "CA" : "EU";
+        const opt = countrySel?.selectedOptions?.[0];
+        const countryName =
+          zone === "US" ? "United States" : zone === "CA" ? "Canada" : (opt ? opt.textContent.trim() : code);
+        shipState = { zone, country: code, countryName, perItem: zone === "US" ? 0 : zone === "CA" ? shipRates.ca : shipRates.eu };
+
+        if (stUsWrap) {
+          stUsWrap.hidden = zone !== "US";
+          form.elements.state.disabled = zone !== "US";
+          form.elements.state.required = zone === "US";
+        }
+        if (stCaWrap) {
+          stCaWrap.hidden = zone !== "CA";
+          form.elements.province.disabled = zone !== "CA";
+          form.elements.province.required = zone === "CA";
+        }
+        if (stEuWrap) {
+          stEuWrap.hidden = zone !== "EU";
+          form.elements.region.disabled = zone !== "EU";
+        }
+        if (phoneWrap) {
+          phoneWrap.hidden = zone === "US";
+          form.elements.phone.disabled = zone === "US";
+          form.elements.phone.required = zone !== "US";
+        }
+        if (zipLabel && zipInput) {
+          if (zone === "US") {
+            zipLabel.textContent = "ZIP";
+            zipInput.inputMode = "numeric";
+            zipInput.setAttribute("pattern", "\\d{5}(-\\d{4})?");
+            zipInput.maxLength = 10;
+          } else {
+            zipLabel.textContent = "Postal code";
+            zipInput.inputMode = "text";
+            zipInput.removeAttribute("pattern");
+            zipInput.maxLength = 16;
+          }
+        }
+
+        const zelleOpt = $('[data-pay-opt="Zelle"]', form);
+        const paypalRadio = $('input[name="pay"][value="PayPal"]', form);
+        if (zelleOpt) {
+          const zelleIn = $("input", zelleOpt);
+          zelleOpt.hidden = zone !== "US";
+          if (zelleIn) zelleIn.disabled = zone !== "US";
+          if (zone !== "US" && paypalRadio) paypalRadio.checked = true;
+          else if (!keepPay && zone === "US" && zelleIn && !form.elements.pay.value) zelleIn.checked = true;
+        }
+        if (intlNote) {
+          if (zone === "CA") {
+            intlNote.textContent = `PayPal only (in USD). Shipping is +$${shipRates.ca} per item. Any import duties or taxes are paid by the buyer on delivery.`;
+            intlNote.hidden = false;
+          } else if (zone === "EU") {
+            intlNote.textContent = `PayPal only (in USD). Shipping is +$${shipRates.eu} per item (tracked, 1–3+ weeks). Any import VAT or customs duties are paid by the buyer on delivery.`;
+            intlNote.hidden = false;
+          } else {
+            intlNote.textContent = "";
+            intlNote.hidden = true;
+          }
+        }
+        paintSummary(cartLoad());
+      }
+      if (countrySel) countrySel.addEventListener("change", () => syncCountry(true));
+
       const orderText = (o) => {
         const c = o.customer;
+        const zone = o.zone || "US";
+        const isIntl = zone !== "US";
         const lines = [`ORDER ${o.id}: the buyer says the payment is sent. Check it before shipping.`, ""];
         o.items.forEach((x, i) => lines.push(`${i + 1}. ${x.name}${x.variant ? ` (${x.variant})` : ""}: ${x.qty} × ${money(x.price)}`));
-        lines.push(`Total: ${o.totalText}, free shipping in the US`, `Payment: ${o.method}`, "", `Name: ${c.name}`, `Email: ${c.email}`, "Ship to:", `  ${c.addr1}`);
+        if (isIntl) {
+          const area = zone === "CA" ? "Canada" : `Europe — ${c.countryName || c.country}`;
+          lines.push(
+            `Parts: ${money(o.subtotal ?? o.total)}`,
+            `Shipping: ${money(o.shipping || 0)} (${area}, $${o.shipPerItem || 0}/item)`,
+            `Total: ${o.totalText} USD`
+          );
+        } else {
+          lines.push(`Total: ${o.totalText}, free shipping in the US`);
+        }
+        lines.push(`Payment: ${o.method}`, "", `Name: ${c.name}`, `Email: ${c.email}`);
+        if (c.phone) lines.push(`Phone: ${c.phone}`);
+        lines.push("Ship to:", `  ${c.addr1}`);
         if (c.addr2) lines.push(`  ${c.addr2}`);
-        lines.push(`  ${c.city}, ${c.state} ${c.zip}`);
+        const regionPart = c.state || c.province || c.region || "";
+        const cityLine = regionPart ? `${c.city}, ${regionPart} ${c.zip}` : `${c.city}, ${c.zip}`;
+        lines.push(`  ${cityLine}`);
+        if (c.countryName && zone !== "US") lines.push(`  ${c.countryName}`);
         if (c.notes) lines.push("", `Notes: ${c.notes}`);
         if (o.source) lines.push("", `Source: ${o.source}`);
         return lines.join("\n");
@@ -1122,16 +1245,14 @@
       };
       const fillPay = (o) => {
         const to = data.payTo[o.method] || {};
+        const isIntl = o.zone && o.zone !== "US";
         $$("[data-co-order]", co).forEach((e) => (e.textContent = o.id));
-
-        if (form.elements.pay) form.elements.pay.value = o.method;
-
+        if (form.elements.pay && !form.elements.pay.disabled) form.elements.pay.value = o.method;
         const send = sendLine(o);
         const list =
           o.method === "Zelle"
             ? [
                 send,
-
                 { must: "If your bank asks what the payment is for, choose a payment to a friend, not a purchase." },
                 "Leave the memo empty. No comments with the payment.",
                 "Come back here and press the button below.",
@@ -1139,35 +1260,50 @@
             : o.method === "PayPal"
               ? [
                   send,
-
-                  { must: "Send it strictly as For friends and family, with no comments." },
+                  {
+                    must: isIntl
+                      ? "Send it strictly in USD as For friends and family, with no comments."
+                      : "Send it strictly as For friends and family, with no comments.",
+                  },
                   "If it comes as For goods and services, PayPal takes a fee from the total. In that case the payment will be canceled and refunded.",
+                  ...(isIntl ? ["Import VAT or customs duties (if any) are paid by the buyer on delivery."] : []),
                   "Come back here and press the button below.",
                 ]
               : [sendLine(o, true), "No comments with the payment.", "Come back here and press the button below."];
         $("[data-co-steps]", steps.pay).replaceChildren(...list.map((t) => (t.must ? el("li", "pay__must", t.must) : el("li", null, t))));
-
         $("[data-co-to]", steps.pay).replaceChildren(
-
-          ...[copyRow("Amount", o.totalText, true), to.name && copyRow("Recipient", to.name, false), to.handle && copyRow(o.method, to.handle, true)].filter(Boolean)
+          ...[
+            copyRow(isIntl ? "Amount (USD)" : "Amount", o.totalText, true),
+            to.name && copyRow("Recipient", to.name, false),
+            to.handle && copyRow(o.method, to.handle, true),
+          ].filter(Boolean)
         );
         $$("[data-co-howto]", steps.pay).forEach((e) => (e.hidden = e.dataset.coHowto !== o.method));
         st2.textContent = "";
         copyBtn.hidden = true;
       };
       const fillDone = (o) => {
+        const isIntl = o.zone && o.zone !== "US";
         $$("[data-co-order]", co).forEach((e) => (e.textContent = o.id));
         $("[data-co-email]", steps.done).textContent = o.customer.email;
+        const shipRow = isIntl ? [el("li", null, `Shipping (${o.customer.countryName || o.zone}): ${money(o.shipping || 0)}`)] : [];
+        const totalLine = isIntl
+          ? `${o.totalText} USD with ${o.method}`
+          : `${o.totalText} with ${o.method}, free shipping in the US`;
         $("[data-co-list]", steps.done).replaceChildren(
           ...o.items.map((x) => el("li", null, `${x.name}${x.variant ? ` (${x.variant})` : ""} × ${x.qty}`)),
-          el("li", "done__total", `${o.totalText} with ${o.method}, free shipping in the US`)
+          ...shipRow,
+          el("li", "done__total", totalLine)
         );
       };
       const prefill = (c) => {
         if (!c) return;
+        if (c.country && countrySel) countrySel.value = c.country;
+        syncCountry(true);
         for (const [k, v] of Object.entries(c)) {
+          if (k === "country" || k === "countryName") continue;
           const f = form.elements[k];
-          if (f && !f.value && v) f.value = v;
+          if (f && !f.disabled && !f.value && v) f.value = v;
         }
       };
       async function sendOrder(o) {
@@ -1220,7 +1356,11 @@
         }
         const f = new FormData(form);
         const v = (k) => String(f.get(k) || "").trim();
-        const total = items.reduce((s, x) => s + partBy(x.slug).price * x.qty, 0);
+        const subtotal = items.reduce((s, x) => s + partBy(x.slug).price * x.qty, 0);
+        const qty = cartCount(items);
+        const shipFee = shipState.perItem * qty;
+        const total = subtotal + shipFee;
+        const method = shipState.zone === "US" ? v("pay") : "PayPal";
         const prev = orderLoad();
         const o = {
           id: prev && prev.step !== "done" ? prev.id : newId(),
@@ -1228,11 +1368,29 @@
           created: new Date().toISOString(),
           items: items.map((x) => ({ ...x, name: partBy(x.slug).name, price: partBy(x.slug).price })),
           sig: sig(items),
+          zone: shipState.zone,
+          subtotal,
+          shipPerItem: shipState.perItem,
+          shipping: shipFee,
           total,
           totalText: money(total),
-          method: v("pay"),
+          method,
           source: attrSummary(),
-          customer: { name: v("name"), email: v("email"), addr1: v("addr1"), addr2: v("addr2"), city: v("city"), state: v("state"), zip: v("zip"), notes: v("notes") },
+          customer: {
+            name: v("name"),
+            email: v("email"),
+            country: shipState.country,
+            countryName: shipState.countryName,
+            phone: v("phone"),
+            addr1: v("addr1"),
+            addr2: v("addr2"),
+            city: v("city"),
+            state: v("state"),
+            province: v("province"),
+            region: v("region"),
+            zip: v("zip"),
+            notes: v("notes"),
+          },
         };
         orderStore(o);
         fillPay(o);
@@ -1289,7 +1447,9 @@
       const items0 = cartLoad();
       if (o0) {
         prefill(o0.customer);
-        if (o0.method && form.elements.pay) form.elements.pay.value = o0.method;
+        if (o0.method && form.elements.pay && (!o0.zone || o0.zone === "US")) form.elements.pay.value = o0.method;
+      } else {
+        syncCountry(false);
       }
       if (o0 && o0.step === "done" && !items0.length) {
         fillDone(o0);
