@@ -1131,6 +1131,8 @@
       const zipInput = form.elements.zip;
       const intlNote = $("[data-co-intl-note]", form);
       const shipRates = { ca: data.shipping?.ca ?? 15, eu: data.shipping?.eu ?? 25 };
+      let payPicked = false;
+      $$('input[name="pay"]', form).forEach((r) => r.addEventListener("change", () => (payPicked = true)));
 
       function syncCountry(keepPay) {
         const code = countrySel ? countrySel.value || "US" : "US";
@@ -1180,7 +1182,7 @@
           zelleOpt.hidden = zone !== "US";
           if (zelleIn) zelleIn.disabled = zone !== "US";
           if (zone !== "US" && zelleIn?.checked && paypalRadio) paypalRadio.checked = true;
-          else if (!keepPay && zone === "US" && zelleIn && !form.elements.pay.value) zelleIn.checked = true;
+          else if (zone === "US" && zelleIn && (!payPicked || !keepPay)) zelleIn.checked = true;
         }
         if (intlNote) {
           if (zone === "CA") {
@@ -1508,12 +1510,19 @@
         }
       });
 
-      const o0 = orderLoad();
+      let o0 = orderLoad();
       const items0 = cartLoad();
-      if (o0) {
+      if (o0 && o0.step === "done" && items0.length) {
+        orderStore(null);
+        o0 = null;
+      }
+      if (o0 && o0.step !== "done") {
         prefill(o0.customer);
         const r = o0.method && $(`input[name="pay"][value="${o0.method}"]`, form);
-        if (r && !r.disabled) r.checked = true;
+        if (r && !r.disabled) {
+          r.checked = true;
+          payPicked = true;
+        }
       } else {
         syncCountry(false);
       }
@@ -1521,8 +1530,7 @@
         fillDone(o0);
         show("done");
       } else {
-        if (o0 && o0.step === "done") orderStore(null);
-        else if (o0 && o0.step === "pay") {
+        if (o0 && o0.step === "pay") {
           o0.step = "details";
           orderStore(o0);
         }
