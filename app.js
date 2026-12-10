@@ -13,16 +13,39 @@
     addEventListener("scroll", solid, { passive: true });
     solid();
     const btn = $("[data-menu-btn]", hdr);
+    const nav = $("#nav", hdr);
+    const siblings = [$(".skip"), $(".bar"), $(".brand", hdr), $(".hdr__cta", hdr), $("#main"), $(".ftr")].filter(Boolean);
+    const menuFocusables = () => [...(nav ? $$("a, button", nav) : []), btn].filter((el) => !el.hidden && !el.disabled);
     const set = (open) => {
+      const was = hdr.classList.contains("is-open");
       hdr.classList.toggle("is-open", open);
       root.classList.toggle("menu-open", open);
       btn.setAttribute("aria-expanded", String(open));
+      siblings.forEach((el) => {
+        if ("inert" in el) el.inert = open;
+      });
+      if (open && !was) menuFocusables()[0]?.focus();
+      if (!open && was) btn.focus();
     };
     const close = () => set(false);
     btn.addEventListener("click", () => set(!hdr.classList.contains("is-open")));
     matchMedia("(min-width: 900px)").addEventListener?.("change", close);
     $$(".nav a", hdr).forEach((a) => a.addEventListener("click", close));
-    addEventListener("keydown", (e) => e.key === "Escape" && close());
+    addEventListener("keydown", (e) => {
+      if (!hdr.classList.contains("is-open")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const focusables = menuFocusables();
+      if (!focusables.length) return;
+      const idx = focusables.indexOf(d.activeElement);
+      e.preventDefault();
+      if (e.shiftKey) focusables[idx <= 0 ? focusables.length - 1 : idx - 1].focus();
+      else focusables[idx < 0 || idx === focusables.length - 1 ? 0 : idx + 1].focus();
+    });
   }
 
   const rv = $$(".rv");
@@ -113,12 +136,15 @@
     let started = false;
     let failed = !auto;
     let held = false;
+    const vidLabel = box.dataset.vidLabel || v.getAttribute("aria-label") || "video";
     const showPoster = () => box.dataset.poster && !v.poster && (v.poster = box.dataset.poster);
     const paint = () => {
       const st = v.ended ? "replay" : v.paused ? "play" : "pause";
-      bPlay.innerHTML = VI[st] + `<span>${{ replay: "Replay", play: "Play", pause: "Pause" }[st]}</span>`;
+      const playTxt = { replay: "Replay", play: "Play", pause: "Pause" }[st];
+      bPlay.innerHTML = VI[st] + `<span>${playTxt}</span>`;
+      bPlay.setAttribute("aria-label", `${playTxt} ${vidLabel}`);
       bSound.innerHTML = (v.muted ? VI.off : VI.on) + `<span>${v.muted ? "Sound off" : "Sound on"}</span>`;
-      bSound.setAttribute("aria-pressed", String(!v.muted));
+      bSound.setAttribute("aria-label", `${v.muted ? "Unmute" : "Mute"} ${vidLabel}`);
       box.classList.toggle("is-idle", v.ended || (!started && failed));
     };
     const run = () => {
@@ -198,15 +224,21 @@
   const yts = [];
   if (/^https?:$/.test(location.protocol)) {
     $$("[data-yt]").forEach((box) => {
-      const f = d.createElement("iframe");
-      f.src = `https://www.youtube-nocookie.com/embed/${box.dataset.yt}?rel=0&playsinline=1&enablejsapi=1&hl=en`;
-      f.title = box.dataset.ytTitle || "YouTube video";
-      f.loading = "lazy";
-      f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-      f.referrerPolicy = "strict-origin-when-cross-origin";
-      f.allowFullscreen = true;
-      box.replaceChildren(f);
-      yts.push(f);
+      const link = $(".yt__a", box);
+      if (!link) return;
+      link.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+        e.preventDefault();
+        films.forEach((v) => v.paused || v.muted || v.pause());
+        const f = d.createElement("iframe");
+        f.src = `https://www.youtube-nocookie.com/embed/${box.dataset.yt}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&hl=en`;
+        f.title = box.dataset.ytTitle || "YouTube video";
+        f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        f.referrerPolicy = "strict-origin-when-cross-origin";
+        f.allowFullscreen = true;
+        box.replaceChildren(f);
+        yts.push(f);
+      });
     });
 
     window.addEventListener("blur", () =>
@@ -446,7 +478,7 @@
       }
       const rebuild = () => {
         build();
-        if (ready) (reduce.matches || !seen) ? start() : start();
+        if (ready && (reduce.matches || seen)) start();
       };
       if (heroImg) heroImg.addEventListener("load", rebuild);
       if ("ResizeObserver" in window) new ResizeObserver(rebuild).observe(cv.parentElement || cv);
@@ -623,15 +655,14 @@
   const data = dataEl ? JSON.parse(dataEl.textContent) : null;
 
   const SRC_KEY = "euc-parts-src";
-  const SRC_TTL = 30 * 864e5;
   function captureSource() {
     const now = Date.now();
     const cut = (s, n = 80) => String(s || "").trim().slice(0, n);
     let stored = null;
     try {
-      stored = JSON.parse(localStorage.getItem(SRC_KEY) || "null");
+      stored = JSON.parse(sessionStorage.getItem(SRC_KEY) || "null");
     } catch {}
-    if (!stored || !stored.first || now - (stored.last?.ts || stored.first.ts || 0) > SRC_TTL) stored = null;
+    if (!stored || !stored.first) stored = null;
 
     const q = new URLSearchParams(location.search);
     const ref = cut(q.get("ref") || q.get("via") || q.get("from"));
@@ -658,7 +689,7 @@
       stored.last = touch;
     }
     try {
-      localStorage.setItem(SRC_KEY, JSON.stringify(stored));
+      sessionStorage.setItem(SRC_KEY, JSON.stringify(stored));
     } catch {}
     return stored;
   }
@@ -681,24 +712,46 @@
     return b && b !== a ? `first: ${a} | last: ${b}` : a;
   }
 
-  async function copyText(text) {
+  async function postWeb3Forms(payload) {
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const tm = ctrl ? setTimeout(() => ctrl.abort(), 15000) : 0;
     try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      const ta = d.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.cssText = "position:fixed;left:-9999px;top:0";
-      d.body.appendChild(ta);
-      ta.select();
-      let ok = false;
-      try {
-        ok = d.execCommand("copy");
-      } catch {}
-      ta.remove();
-      return ok;
+      const r = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload),
+        ...(ctrl ? { signal: ctrl.signal } : {}),
+      });
+      const j = await r.json().catch(() => ({}));
+      return { ok: r.ok && j.success, message: j.message || "" };
+    } finally {
+      clearTimeout(tm);
     }
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {}
+    }
+    const ta = d.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;left:-9999px;top:0;font-size:16px";
+    d.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      ta.setSelectionRange(0, text.length);
+    } catch {}
+    let ok = false;
+    try {
+      ok = d.execCommand("copy");
+    } catch {}
+    ta.remove();
+    return ok;
   }
   $$("[data-waitlist]").forEach((form) => {
     if (!data) return;
@@ -757,6 +810,13 @@
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      for (const k of ["name", "email"]) {
+        const fld = form.elements[k];
+        if (fld && typeof fld.value === "string") {
+          const t = fld.value.trim();
+          if (t !== fld.value) fld.value = t;
+        }
+      }
       if (!valid()) return;
       const req = compose();
       if (!data.ordersKey) {
@@ -768,29 +828,24 @@
       status.textContent = "Joining waitlist…";
       copyBtn.hidden = true;
       try {
-        const r = await fetch("https://api.web3forms.com/submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            access_key: data.ordersKey,
-            subject: req.subject,
-            from_name: data.brand,
-            replyto: req.email,
-            botcheck: "",
-            part: req.p.name,
-            name: req.name,
-            email: req.email,
-            source: req.source,
-            message: req.body,
-          }),
+        const res = await postWeb3Forms({
+          access_key: data.ordersKey,
+          subject: req.subject,
+          from_name: data.brand,
+          replyto: req.email,
+          botcheck: Boolean(form.elements.botcheck?.checked),
+          part: req.p.name,
+          name: req.name,
+          email: req.email,
+          source: req.source,
+          message: req.body,
         });
-        const j = await r.json().catch(() => ({}));
-        if (r.ok && j.success) {
+        if (res.ok) {
           status.textContent = `You're on the waitlist for ${req.p.name}. An email will go to ${req.email} when it's ready.`;
           form.elements.notes.value = "";
           return;
         }
-        status.textContent = `The request did not go through${j.message ? ` (${j.message})` : ""}. Try again, or ${reach}.`;
+        status.textContent = `The request did not go through${res.message ? ` (${res.message})` : ""}. Try again, or ${reach}.`;
         copyBtn.hidden = false;
       } catch {
         status.textContent = `No connection. Try again, or ${reach}.`;
@@ -816,11 +871,14 @@
     "$" + n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
   const clampQty = (n) => Math.min(QMAX, Math.max(1, Math.round(Number(n)) || 1));
 
+  let memCart = null;
   function cartLoad() {
-    let raw = [];
+    let raw = null;
     try {
-      raw = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+      const s = localStorage.getItem(CART_KEY);
+      if (s !== null) raw = JSON.parse(s);
     } catch {}
+    if (raw === null) raw = memCart || [];
     const out = [];
     for (const it of Array.isArray(raw) ? raw : []) {
       const p = partBy(it && it.slug);
@@ -830,9 +888,11 @@
       if (same) same.qty = clampQty(same.qty + clampQty(it.qty));
       else out.push({ slug: p.slug, variant, qty: clampQty(it.qty) });
     }
+    memCart = out.map((x) => ({ ...x }));
     return out;
   }
   function cartStore(items) {
+    memCart = items.map((x) => ({ ...x }));
     try {
       localStorage.setItem(CART_KEY, JSON.stringify(items));
     } catch {}
@@ -1075,28 +1135,57 @@
         b.style.minWidth = `${b.offsetWidth}px`;
         b.textContent = "Added";
         clearTimeout(t);
-        t = setTimeout(() => (b.textContent = label), 1600);
+        t = setTimeout(() => {
+          b.textContent = label;
+          b.style.minWidth = "";
+        }, 1600);
       });
     });
 
     const co = $("[data-co]");
     if (co && cartEl) {
       const ORDER_KEY = "euc-parts-order";
+      const PAY_TTL = 30 * 60 * 1000;
+      const DONE_TTL = 24 * 60 * 60 * 1000;
       const steps = { details: $('[data-co-step="details"]', co), pay: $('[data-co-step="pay"]', co), done: $('[data-co-step="done"]', co) };
       const form = steps.details;
       const st1 = $("[data-co-status]", steps.details), st2 = $("[data-co-status]", steps.pay);
       const copyBtn = $("[data-co-copy]", steps.pay);
+      const backBtn = $("[data-co-back]", steps.pay);
+      const findPayRadio = (val) => $$('input[name="pay"]', form).find((r) => r.value === val) || null;
+      const hasPayMethod = (m) => Boolean(m && data.payTo && Object.prototype.hasOwnProperty.call(data.payTo, m));
+      const payInfo = (m) => (hasPayMethod(m) ? data.payTo[m] : {});
+      const validOrder = (o) =>
+        Boolean(
+          o &&
+            typeof o === "object" &&
+            !Array.isArray(o) &&
+            typeof o.id === "string" &&
+            o.id &&
+            o.customer &&
+            typeof o.customer === "object" &&
+            !Array.isArray(o.customer) &&
+            typeof o.customer.email === "string" &&
+            Array.isArray(o.items) &&
+            o.items.every((x) => x && typeof x === "object" && typeof x.name === "string" && Number.isFinite(x.price) && Number.isFinite(x.qty)) &&
+            (!o.method || hasPayMethod(o.method))
+        );
+      let memOrder = null;
       const orderLoad = () => {
+        if (validOrder(memOrder)) return memOrder;
         try {
           const o = JSON.parse(localStorage.getItem(ORDER_KEY) || "null");
-          return o && o.id ? o : null;
-        } catch {
-          return null;
-        }
+          if (validOrder(o)) {
+            memOrder = o;
+            return o;
+          }
+        } catch {}
+        return null;
       };
       const orderStore = (o) => {
+        memOrder = validOrder(o) ? o : null;
         try {
-          if (o) localStorage.setItem(ORDER_KEY, JSON.stringify(o));
+          if (memOrder) localStorage.setItem(ORDER_KEY, JSON.stringify(memOrder));
           else localStorage.removeItem(ORDER_KEY);
         } catch {}
       };
@@ -1111,7 +1200,7 @@
       };
 
       const sendLine = (o, via) => {
-        const to = data.payTo[o.method] || {};
+        const to = payInfo(o.method);
         const amt = o.zone && o.zone !== "US" ? `${o.totalText} USD` : o.totalText;
         const line = `Send ${amt}${via ? ` with ${o.method}` : ""} to ${to.handle || to.name || "—"}.`;
         return to.handle && to.name ? `${line} The recipient's name is ${to.name}.` : line;
@@ -1130,9 +1219,11 @@
       const zipLabel = $("[data-co-zip-label]", form);
       const zipInput = form.elements.zip;
       const intlNote = $("[data-co-intl-note]", form);
+      const uninsuredNote = $("[data-co-uninsured]", form);
+      const UNINSURED_EU = new Set(["BG", "HR", "RS", "UA"]);
       const shipRates = { ca: data.shipping?.ca ?? 15, eu: data.shipping?.eu ?? 25 };
       let payPicked = false;
-      $$('input[name="pay"]', form).forEach((r) => r.addEventListener("change", () => (payPicked = true)));
+      $$('input[name="pay"]', form).forEach((r) => r.addEventListener("change", () => (payPicked = r.value !== "Zelle")));
 
       function syncCountry(keepPay) {
         const code = countrySel ? countrySel.value || "US" : "US";
@@ -1166,11 +1257,13 @@
             zipLabel.textContent = "ZIP";
             zipInput.inputMode = "numeric";
             zipInput.setAttribute("pattern", "\\d{5}(-\\d{4})?");
+            zipInput.title = "Enter a 5-digit US ZIP code, for example 60601";
             zipInput.maxLength = 10;
           } else {
             zipLabel.textContent = "Postal code";
             zipInput.inputMode = "text";
             zipInput.removeAttribute("pattern");
+            zipInput.title = "Enter your postal code";
             zipInput.maxLength = 16;
           }
         }
@@ -1196,6 +1289,15 @@
             intlNote.hidden = true;
           }
         }
+        if (uninsuredNote) {
+          if (UNINSURED_EU.has(code)) {
+            uninsuredNote.textContent = `Note: shipments to ${countryName} are not covered by shipping insurance.`;
+            uninsuredNote.hidden = false;
+          } else {
+            uninsuredNote.textContent = "";
+            uninsuredNote.hidden = true;
+          }
+        }
         paintSummary(cartLoad());
       }
       if (countrySel) countrySel.addEventListener("change", () => syncCountry(true));
@@ -1217,7 +1319,7 @@
           const area = zone === "CA" ? "Canada" : `Europe — ${c.countryName || c.country}`;
           lines.push(
             `Parts: ${money(o.subtotal ?? o.total)}`,
-            `Shipping: ${money(o.shipping || 0)} (${area}, $${o.shipPerItem || 0}/item)`,
+            `Shipping: ${money(o.shipping || 0)} (${area}, $${o.shipPerItem || 0}/item${UNINSURED_EU.has(c.country) ? ", uninsured destination" : ""})`,
             `Total: ${o.totalText} USD${isUsdt ? ` (${o.total} USDT)` : ""}`
           );
         } else {
@@ -1244,9 +1346,11 @@
           const b = el("button", "pay__copy", "Copy");
           b.type = "button";
           b.setAttribute("aria-label", `Copy ${label.toLowerCase()}`);
+          let tm = 0;
           b.addEventListener("click", async () => {
             b.textContent = (await copyText(copyVal)) ? "Copied" : "Copy by hand";
-            setTimeout(() => (b.textContent = "Copy"), 1800);
+            clearTimeout(tm);
+            tm = setTimeout(() => (b.textContent = "Copy"), 1800);
           });
           dd.append(b);
         }
@@ -1255,12 +1359,21 @@
       };
       const netsBox = $("[data-co-nets]", steps.pay);
       const fillPay = (o) => {
-        const to = data.payTo[o.method] || {};
+        const to = payInfo(o.method);
         const isIntl = o.zone && o.zone !== "US";
         const isUsdt = o.method === "USDT";
         $$("[data-co-order]", co).forEach((e) => (e.textContent = o.id));
-        const radio = $(`input[name="pay"][value="${o.method}"]`, form);
+        const radio = findPayRadio(o.method);
         if (radio && !radio.disabled) radio.checked = true;
+        const dutyNote =
+          o.zone === "CA"
+            ? "Any import duties or taxes are paid by the buyer on delivery."
+            : o.zone === "EU"
+              ? "Any import VAT or customs duties are paid by the buyer on delivery."
+              : "";
+        const uninsuredStepNote = UNINSURED_EU.has(o.customer?.country)
+          ? `Shipments to ${o.customer.countryName || o.customer.country} are not covered by shipping insurance.`
+          : "";
         if (isUsdt) {
           const nets = usdtNets();
           const net = usdtNet(o.network);
@@ -1290,7 +1403,8 @@
             {
               must: `Send strictly USDT on the ${net ? net.label : "selected"} network only. Sending another token or using the wrong network will result in permanent loss of funds.`,
             },
-            ...(isIntl ? ["Import VAT or customs duties (if any) are paid by the buyer on delivery."] : []),
+            ...(dutyNote ? [dutyNote] : []),
+            ...(uninsuredStepNote ? [uninsuredStepNote] : []),
             "Come back here and press the button below.",
           ];
           $("[data-co-steps]", steps.pay).replaceChildren(...list.map((t) => (t.must ? el("li", "pay__must", t.must) : el("li", null, t))));
@@ -1326,14 +1440,15 @@
                       : "Send it strictly as For friends and family, with no comments.",
                   },
                   "If it comes as For goods and services, PayPal takes a fee from the total. In that case the payment will be canceled and refunded.",
-                  ...(isIntl ? ["Import VAT or customs duties (if any) are paid by the buyer on delivery."] : []),
+                  ...(dutyNote ? [dutyNote] : []),
+                  ...(uninsuredStepNote ? [uninsuredStepNote] : []),
                   "Come back here and press the button below.",
                 ]
               : [sendLine(o, true), "No comments with the payment.", "Come back here and press the button below."];
         $("[data-co-steps]", steps.pay).replaceChildren(...list.map((t) => (t.must ? el("li", "pay__must", t.must) : el("li", null, t))));
         $("[data-co-to]", steps.pay).replaceChildren(
           ...[
-            copyRow(isIntl ? "Amount (USD)" : "Amount", o.totalText, true),
+            copyRow(isIntl ? "Amount USD" : "Amount", o.totalText, String(o.total)),
             to.name && copyRow("Recipient", to.name, false),
             to.handle && copyRow(o.method, to.handle, true),
           ].filter(Boolean)
@@ -1380,23 +1495,18 @@
         const Reach = reach[0].toUpperCase() + reach.slice(1);
         if (!data.ordersKey) return `Orders can't be sent from this page yet. ${Reach} with your order number ${o.id}.`;
         try {
-          const r = await fetch("https://api.web3forms.com/submit", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify({
-              access_key: data.ordersKey,
-              subject: `New order ${o.id}`,
-              from_name: data.brand,
-              replyto: o.customer.email,
-              botcheck: "",
-              order: o.id,
-              source: o.source || "",
-              message: orderText(o),
-            }),
+          const res = await postWeb3Forms({
+            access_key: data.ordersKey,
+            subject: `New order ${o.id}`,
+            from_name: data.brand,
+            replyto: o.customer.email,
+            botcheck: Boolean(form.elements.botcheck?.checked),
+            order: o.id,
+            source: o.source || "",
+            message: orderText(o),
           });
-          const j = await r.json().catch(() => ({}));
-          if (r.ok && j.success) return true;
-          return `The order did not go through${j.message ? ` (${j.message})` : ""}. Try again, or ${reach} with your order number ${o.id}.`;
+          if (res.ok) return true;
+          return `The order did not go through${res.message ? ` (${res.message})` : ""}. Try again, or ${reach} with your order number ${o.id}.`;
         } catch {
           return `No connection. Try again, or ${reach} with your order number ${o.id}.`;
         }
@@ -1413,6 +1523,13 @@
         if (items.some((x) => partBy(x.slug).price == null)) {
           st1.textContent = "One of the parts has no price yet. Reach out by email about it first.";
           return;
+        }
+        for (const k of ["name", "email", "phone", "addr1", "addr2", "city", "region", "zip"]) {
+          const fld = form.elements[k];
+          if (fld && !fld.disabled && typeof fld.value === "string") {
+            const t = fld.value.trim();
+            if (t !== fld.value) fld.value = t;
+          }
         }
         if (!form.checkValidity()) {
           form.reportValidity();
@@ -1477,10 +1594,15 @@
         const o = orderLoad();
         if (!o || o.step !== "pay") return show("details");
         const btn = e.currentTarget;
+        const netBtns = $$(".pay__net", steps.pay);
         btn.disabled = true;
+        if (backBtn) backBtn.disabled = true;
+        netBtns.forEach((b) => (b.disabled = true));
         st2.textContent = "Sending your order…";
         const res = await sendOrder(o);
         btn.disabled = false;
+        if (backBtn) backBtn.disabled = false;
+        netBtns.forEach((b) => (b.disabled = false));
         if (res === true) {
           o.step = "done";
           o.sent = new Date().toISOString();
@@ -1505,6 +1627,10 @@
         if (e.key !== CART_KEY || steps.pay.hidden) return;
         const o = orderLoad();
         if (!o || o.sig !== sig(cartLoad())) {
+          if (o) {
+            o.step = "details";
+            orderStore(o);
+          }
           show("details");
           st1.textContent = "Your cart changed. Check it and continue again.";
         }
@@ -1512,23 +1638,35 @@
 
       let o0 = orderLoad();
       const items0 = cartLoad();
-      if (o0 && o0.step === "done" && items0.length) {
+      const nowMs = Date.now();
+      const orderTs = o0 ? Date.parse(o0.sent || o0.created || "") || 0 : 0;
+      if (o0 && o0.step === "done" && (items0.length || !orderTs || nowMs - orderTs > DONE_TTL)) {
         orderStore(null);
         o0 = null;
       }
       if (o0 && o0.step !== "done") {
         prefill(o0.customer);
-        const r = o0.method && $(`input[name="pay"][value="${o0.method}"]`, form);
+        const r = o0.method && findPayRadio(o0.method);
         if (r && !r.disabled) {
           r.checked = true;
-          payPicked = true;
+          payPicked = r.value !== "Zelle";
         }
       } else {
         syncCountry(false);
       }
+      const activePay =
+        o0 &&
+        o0.step === "pay" &&
+        items0.length > 0 &&
+        o0.sig === sig(items0) &&
+        orderTs > 0 &&
+        nowMs - orderTs <= PAY_TTL;
       if (o0 && o0.step === "done" && !items0.length) {
         fillDone(o0);
         show("done");
+      } else if (activePay) {
+        fillPay(o0);
+        show("pay");
       } else {
         if (o0 && o0.step === "pay") {
           o0.step = "details";
@@ -1610,22 +1748,23 @@
       },
       { passive: true }
     );
-    const open = (links, i, from) => {
+    const open = (links, i, from, label = "Photos") => {
       list = links;
       back = from;
+      box.setAttribute("aria-label", label);
       show(i);
       box.showModal();
       d.documentElement.classList.add("lb-open");
     };
-    const onClick = (links, i, a) => (e) => {
+    const onClick = (links, i, a, label) => (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
       e.preventDefault();
-      open(links, i, a);
+      open(links, i, a, label);
     };
     shotSets.forEach((set) => {
       const links = $$("a.shot", set);
-      links.forEach((a, i) => a.addEventListener("click", onClick(links, i, a)));
+      links.forEach((a, i) => a.addEventListener("click", onClick(links, i, a, "Photos")));
     });
-    popLinks.forEach((a) => a.addEventListener("click", onClick([a], 0, a)));
+    popLinks.forEach((a) => a.addEventListener("click", onClick([a], 0, a, "Detail diagram")));
   }
 })();

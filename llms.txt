@@ -1,12 +1,14 @@
 # ONE-MADE
 
-> Custom EUC parts, accessories, and upgrades — trolley handles, seats, and CNC suspension upgrades for electric unicycles. Built in Chicago.
+> Custom EUC accessories, parts, and upgrades — aluminum trolley handles, seats, and CNC suspension linkages. Built in Chicago, shipping to US, Canada & Europe.
 
 - Website: https://one-made.com/
+- Shipping & returns: https://one-made.com/shipping/
 - Location: Chicago, IL
 - Production: Modeled, engineered, and built in-house in small batches (TPU 64D, TPU 85A, PA6-CF carbon-fiber-reinforced nylon, CNC 7075 aluminum).
-- Shipping: Free US shipping (3-6 business days) included in the price; Canada +$15/item, Europe +$25/item (PayPal in USD or USDT).
-- Payment: Direct Zelle, PayPal, or USDT (PayPal Friends & Family, USDT on TRON TRC20 or Ethereum ERC20, no checkout markup).
+- Shipping: Free US shipping (3-6 business days) included in the price; Canada +$15 USD per item via postal service / Canada Post (1-3 weeks, avoids UPS/FedEx brokerage fees); Europe +$25 USD per item across 33 countries (1-3 weeks).
+- Payment: Direct Zelle, PayPal, or USDT (Zelle for US; PayPal in USD or USDT on TRON TRC20 / Ethereum ERC20 for US, Canada, and Europe).
+- Returns: 14-day return window for unused parts; transit damage or defects replaced directly.
 - Ordering: Add to cart -> enter US, Canada, or Europe shipping details -> send direct payment -> receive email confirmation and tracking number.
 
 ## Wheels
@@ -16,17 +18,18 @@
 ## Parts
 ### [Begode Falcon Pro Retractable Handle](https://one-made.com/parts/falcon-pro-retractable-handle/)
 - Fits: Begode Falcon Pro
-- Status: Available — $229 (free US shipping)
+- Status: Available — $229 USD (free US shipping; Canada +$15 each; Europe +$25 each)
 - Materials: TPU 64D, aluminum
-- Summary: Retractable trolley handle upgrade for the Begode Falcon Pro EUC. Aluminum telescoping rails in a TPU 64D housing; keeps stock brake light. Free US shipping.
+- Summary: Aluminum retractable trolley handle upgrade for the Begode Falcon Pro EUC. TPU 64D housing, keeps stock brake light. Ships to US, Canada & Europe.
 - Construction: aluminum telescoping rails inside an impact-resistant TPU 64D housing
-- Handle height: 39.1 in extended (vs 26.3 in stock lid handle)
-- Folded dimensions: 11.5 × 8.0 × 3.2 in; weight: 2 lb
+- Handle height: 39.1 in / 993 mm extended vs 26.3 in / 668 mm stock lid handle
+- Folded dimensions: 11.5 × 8.0 × 3.2 in / 292 × 203 × 81 mm; weight: 2 lb / 0.91 kg
+- Compatibility: Begode Falcon Pro only; bolts into stock mounting holes using stock screws with no drilling
 - Keeps stock brake light intact; use the brake light handle (not the retractable handle) to lift the wheel or climb stairs
 - Feature: Released: installed, ridden, and inspected on the Begode Falcon Pro
 - Feature: Aluminum telescoping rails inside an in-house printed TPU 64D housing
-- Feature: Free shipping across the US from Chicago
-- Feature: Ships to Canada for $15 per item and Europe for $25 per item
+- Feature: Extends to 39.1 in · 993 mm from the ground, up from 26.3 in · 668 mm stock; 2 lb · 0.91 kg
+- Feature: Bolt-on fit for Begode Falcon Pro using stock screws — no drilling, reversible
 - Installation: Unplug the brake light -> Mount the retractable handle -> Route the wire and reinstall the brake light
 - Independent review: [PEV Point of View on YouTube](https://www.youtube.com/shorts/Kn2RO-H1_BE) ("I need to show you this accessory that has changed my relationship with the Falcon Pro.")
 ### [Begode Blitz Handle Kit](https://one-made.com/parts/blitz-handle-kit/)
@@ -58,5 +61,5 @@
 - Feature: Quick, unobstructed access to aftermarket air shock valves for easy tuning
 
 ## Optional
-- [Email](mailto:orders@one-made.com): order questions, Europe shipping quotes, and part inquiries
+- [Email](mailto:orders@one-made.com): order questions, international shipping inquiries outside US/Canada/Europe, and part questions
 - [Telegram](https://t.me/make1ive): direct messages to the maker
