@@ -9,7 +9,7 @@
 - Shipping: Free US shipping (3-6 business days) included in the price; Canada +$15 USD per item via postal service / Canada Post (1-3 weeks, avoids UPS/FedEx brokerage fees); Europe +$25 USD per item across 33 countries (1-3 weeks).
 - Payment: Direct Zelle, PayPal, or USDT (Zelle for US; PayPal in USD or USDT on TRON TRC20 / Ethereum ERC20 for US, Canada, and Europe).
 - Returns: 14-day return window for unused parts; transit damage or defects replaced directly.
-- Ordering: Add to cart -> enter US, Canada, or Europe shipping details -> send direct payment -> receive email confirmation and tracking number.
+- Ordering: Add to cart -> enter a shipping address in the US, Canada, or Europe -> send direct payment -> receive email confirmation and tracking number.
 
 ## Wheels
 - [Begode Falcon Pro Parts](https://one-made.com/wheels/begode-falcon-pro/): Retractable Handle
@@ -28,7 +28,6 @@
 - Keeps stock brake light intact; use the brake light handle (not the retractable handle) to lift the wheel or climb stairs
 - Feature: Released: installed, ridden, and inspected on the Begode Falcon Pro
 - Feature: Aluminum telescoping rails inside an in-house printed TPU 64D housing
-- Feature: Extends to 39.1 in · 993 mm from the ground, up from 26.3 in · 668 mm stock; 2 lb · 0.91 kg
 - Feature: Bolt-on fit for Begode Falcon Pro using stock screws — no drilling, reversible
 - Installation: Unplug the brake light -> Mount the retractable handle -> Route the wire and reinstall the brake light
 - Independent review: [PEV Point of View on YouTube](https://www.youtube.com/shorts/Kn2RO-H1_BE) ("I need to show you this accessory that has changed my relationship with the Falcon Pro.")
@@ -53,10 +52,10 @@
 ### [Begode Blitz Suspension Linkage Kit](https://one-made.com/parts/blitz-suspension-linkage-kit/)
 - Fits: Begode Blitz / Blitz Pro (Blitz 134V / Blitz Pro 168V)
 - Status: In development (waitlist open)
-- Materials: 7075 aluminum, MAX bearings, custom bushings
+- Materials: 7075 aluminum
 - Summary: Begode Blitz suspension upgrade — progressive CNC 7075 linkage for 134V Blitz and Begode Blitz Pro 168V EUC. MAX bearings, lower leverage ratio, valve access.
 - Feature: Lower leverage ratio with a progressive curve that ramps up deep in the stroke — handles jumps and hard riding without bottoming out
-- Feature: Dialed-in bump-stop fitment for increased usable suspension travel
+- Feature: Dialed-in bumper fitment for increased usable suspension travel
 - Feature: Eliminates harsh slamming into the bumpers and clunking on drops
 - Feature: Quick, unobstructed access to aftermarket air shock valves for easy tuning
 

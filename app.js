@@ -14,8 +14,10 @@
     solid();
     const btn = $("[data-menu-btn]", hdr);
     const nav = $("#nav", hdr);
-    const siblings = [$(".skip"), $(".bar"), $(".brand", hdr), $(".hdr__cta", hdr), $("#main"), $(".ftr")].filter(Boolean);
-    const menuFocusables = () => [...(nav ? $$("a, button", nav) : []), btn].filter((el) => !el.hidden && !el.disabled);
+
+    const siblings = [$(".skip"), $(".bar"), $("#main"), $(".ftr")].filter(Boolean);
+    const menuFocusables = () =>
+      [$(".brand", hdr), ...(nav ? $$("a, button", nav) : []), $(".hdr__cta", hdr), btn].filter((el) => el && !el.hidden && !el.disabled);
     const set = (open) => {
       const was = hdr.classList.contains("is-open");
       hdr.classList.toggle("is-open", open);
@@ -24,7 +26,7 @@
       siblings.forEach((el) => {
         if ("inert" in el) el.inert = open;
       });
-      if (open && !was) menuFocusables()[0]?.focus();
+      if (open && !was) (nav ? $("a", nav) : null)?.focus();
       if (!open && was) btn.focus();
     };
     const close = () => set(false);
@@ -49,7 +51,11 @@
   }
 
   const rv = $$(".rv");
-  if ("IntersectionObserver" in window && !reduce.matches) {
+
+  const tall = innerHeight > 2000 && innerHeight > 1.8 * innerWidth;
+  const late = performance.now() > 2800;
+  root.classList.add("rv-ready");
+  if ("IntersectionObserver" in window && !reduce.matches && !tall && !late) {
     const io = new IntersectionObserver(
       (es) =>
         es.forEach((e) => {
@@ -144,7 +150,8 @@
       bPlay.innerHTML = VI[st] + `<span>${playTxt}</span>`;
       bPlay.setAttribute("aria-label", `${playTxt} ${vidLabel}`);
       bSound.innerHTML = (v.muted ? VI.off : VI.on) + `<span>${v.muted ? "Sound off" : "Sound on"}</span>`;
-      bSound.setAttribute("aria-label", `${v.muted ? "Unmute" : "Mute"} ${vidLabel}`);
+
+      bSound.setAttribute("aria-label", v.muted ? `Sound off: unmute ${vidLabel}` : `Sound on: mute ${vidLabel}`);
       box.classList.toggle("is-idle", v.ended || (!started && failed));
     };
     const run = () => {
@@ -759,6 +766,7 @@
     const vWrap = $("[data-variant-wrap]", form);
     const submitBtn = $('button[type="submit"]', form);
     const copyBtn = $("[data-copy]", form), status = $("[data-status]", form);
+    form.noValidate = true;
     const cur = () => data.parts.find((p) => p.slug === part.value) || data.parts[0];
     const reach = data.email
       ? `email ${data.email}`
@@ -808,8 +816,10 @@
     }
     const valid = () => form.checkValidity() || (form.reportValidity(), false);
 
+    let sending = false;
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (sending) return;
       for (const k of ["name", "email"]) {
         const fld = form.elements[k];
         if (fld && typeof fld.value === "string") {
@@ -824,9 +834,11 @@
         copyBtn.hidden = false;
         return;
       }
+      sending = true;
       submitBtn.disabled = true;
       status.textContent = "Joining waitlist…";
       copyBtn.hidden = true;
+      let joined = false;
       try {
         const res = await postWeb3Forms({
           access_key: data.ordersKey,
@@ -843,6 +855,7 @@
         if (res.ok) {
           status.textContent = `You're on the waitlist for ${req.p.name}. An email will go to ${req.email} when it's ready.`;
           form.elements.notes.value = "";
+          joined = true;
           return;
         }
         status.textContent = `The request did not go through${res.message ? ` (${res.message})` : ""}. Try again, or ${reach}.`;
@@ -851,9 +864,13 @@
         status.textContent = `No connection. Try again, or ${reach}.`;
         copyBtn.hidden = false;
       } finally {
-        submitBtn.disabled = false;
+        sending = false;
+
+        submitBtn.disabled = joined;
       }
     });
+    form.addEventListener("input", () => { if (!sending) submitBtn.disabled = false; });
+    form.addEventListener("change", () => { if (!sending) submitBtn.disabled = false; });
 
     copyBtn.addEventListener("click", async () => {
       if (!valid()) return;
@@ -995,6 +1012,7 @@
     $("[data-cart-empty]", cartEl).hidden = !empty;
     $("[data-cart-sum]", cartEl).hidden = empty;
     paintSummary(items);
+    cartEl.classList.add("is-painted");
   }
   function cartLine(items, x, i, base) {
     const p = partBy(x.slug);
@@ -1052,6 +1070,7 @@
       max: String(QMAX),
       value: String(x.qty),
       inputMode: "numeric",
+      autocomplete: "off",
     });
     inp.setAttribute("aria-label", `Quantity, ${p.name}`);
 
@@ -1147,9 +1166,12 @@
       const ORDER_KEY = "euc-parts-order";
       const PAY_TTL = 30 * 60 * 1000;
       const DONE_TTL = 24 * 60 * 60 * 1000;
+
+      const KEEP_TTL = 7 * 24 * 60 * 60 * 1000;
       const steps = { details: $('[data-co-step="details"]', co), pay: $('[data-co-step="pay"]', co), done: $('[data-co-step="done"]', co) };
       const form = steps.details;
-      const st1 = $("[data-co-status]", steps.details), st2 = $("[data-co-status]", steps.pay);
+      form.noValidate = true;
+      const st1 =$("[data-co-status]", steps.details), st2 = $("[data-co-status]", steps.pay);
       const copyBtn = $("[data-co-copy]", steps.pay);
       const backBtn = $("[data-co-back]", steps.pay);
       const findPayRadio = (val) => $$('input[name="pay"]', form).find((r) => r.value === val) || null;
@@ -1580,6 +1602,8 @@
         fillPay(o);
         show("pay");
         steps.pay.scrollIntoView({ block: "start", behavior: reduce.matches ? "auto" : "smooth" });
+
+        steps.pay.focus({ preventScroll: true });
       });
       $("[data-co-back]", steps.pay).addEventListener("click", () => {
         const o = orderLoad();
@@ -1641,6 +1665,10 @@
       const nowMs = Date.now();
       const orderTs = o0 ? Date.parse(o0.sent || o0.created || "") || 0 : 0;
       if (o0 && o0.step === "done" && (items0.length || !orderTs || nowMs - orderTs > DONE_TTL)) {
+        orderStore(null);
+        o0 = null;
+      }
+      if (o0 && o0.step !== "done" && (!orderTs || nowMs - orderTs > KEEP_TTL)) {
         orderStore(null);
         o0 = null;
       }
@@ -1712,14 +1740,23 @@
 
       if (list.length > 1) [at - 1, at + 1].forEach((k) => (new Image().src = list[(k + list.length) % list.length].href));
     };
+
+    const unlock = () => d.documentElement.classList.remove("lb-open");
+    const shut = () => {
+      unlock();
+      if (box.open) box.close();
+    };
     box.addEventListener("close", () => {
-      d.documentElement.classList.remove("lb-open");
+      unlock();
       back?.focus();
     });
-    close.addEventListener("click", () => box.close());
+    box.addEventListener("cancel", unlock);
+
+    box.addEventListener("keydown", (e) => e.key === "Escape" && setTimeout(() => !box.open && unlock(), 0));
+    close.addEventListener("click", shut);
     prev.addEventListener("click", () => show(at - 1));
     next.addEventListener("click", () => show(at + 1));
-    box.addEventListener("click", (e) => e.target === box && box.close());
+    box.addEventListener("click", (e) => e.target === box && shut());
     box.addEventListener("keydown", (e) => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       e.preventDefault();

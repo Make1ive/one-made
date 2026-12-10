@@ -10,8 +10,6 @@
 <meta name="theme-color" content="#070706">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="en_CA">
-<meta property="og:locale:alternate" content="en_GB">
 <meta property="og:site_name" content="ONE-MADE">
 <meta property="og:title" content="Not found · ONE-MADE">
 <meta property="og:description" content="Page not found.">
@@ -20,18 +18,18 @@
 <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=dab2f6f8">
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+<link rel="stylesheet" href="/styles.css?v=d6d0548f">
 <script>document.documentElement.className="js"</script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <aside class="bar" aria-label="Shipping announcement"><i class="bar__dot" aria-hidden="true"></i><strong><span class="bar__now">Now </span>shipping to Canada &amp; Europe</strong><span class="bar__sep" aria-hidden="true">·</span><span>Free US shipping</span></aside>
 <header class="hdr" data-hdr>
-  <a class="brand" href="/" aria-label="ONE-MADE home">
+  <a class="brand" href="/">
     <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="16" r="8.25" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/><circle cx="16" cy="16" r="2.25" fill="currentColor"/><path d="M16 2.5v5.25" stroke="currentColor" stroke-width="1.5"/></svg>
     <span class="brand__name">ONE-MADE</span>
-    <span class="brand__sub">EUC parts · Chicago</span>
+    <span class="brand__sub">EUC parts · Chicago</span><span class="vh"> home</span>
   </a>
   <nav class="nav" id="nav" aria-label="Primary">
     <a href="/#lineup">Lineup</a>
@@ -41,6 +39,7 @@
   <a class="btn btn--line btn--sm hdr__cta" href="/cart/" rel="nofollow">Cart<span class="hdr__cnt" data-cart-count hidden></span></a>
   <button class="hdr__menu" type="button" data-menu-btn aria-expanded="false" aria-controls="nav"><span class="hdr__bars" aria-hidden="true"></span><span class="vh">Menu</span></button>
 </header>
+<script>try{var S=["falcon-pro-retractable-handle"],c=JSON.parse(localStorage.getItem("euc-parts-cart")||"[]"),a=/\/cart\//.test(location.pathname)?new URLSearchParams(location.search).get("add"):"",n=c.reduce(function(s,x){return s+(+x.qty||0)},0)+(a&&S.indexOf(a)>-1?1:0),e=document.querySelector("[data-cart-count]");if(n>0&&e){e.textContent=n;e.hidden=false}}catch(e){}</script>
 <main id="main">
 <section class="nf"><div class="wrap">
   <p class="kicker">Page not found</p>
@@ -50,7 +49,7 @@
 </div></section>
 </main>
 <footer class="ftr ftr--art">
-  <picture><source media="(max-width: 699px)" srcset="/art/footer-m.webp" type="image/webp"><img class="ftr__img" src="/art/footer.webp" alt="" aria-hidden="true" width="2400" height="1340" loading="lazy" decoding="async"></picture>
+  <picture><source media="(max-width: 699px)" srcset="/art/footer-m.webp 800w, /art/footer-m-1440.webp 1440w" sizes="100vw" type="image/webp"><img class="ftr__img" src="/art/footer.webp" alt="" aria-hidden="true" width="2400" height="1340" loading="lazy" decoding="async"></picture>
   <div class="wrap">
     <p class="ftr__big" aria-hidden="true" style="--n:8"><span>ONE-MADE</span></p>
     <div class="ftr__grid">
@@ -84,6 +83,6 @@
   </div>
 </footer>
 <script type="application/json" id="shop-data">{"brand":"ONE-MADE","email":"orders@one-made.com","telegram":"https://t.me/make1ive","shipping":{"ca":15,"eu":25},"parts":[{"slug":"falcon-pro-retractable-handle","name":"Begode Falcon Pro Retractable Handle","status":"available","variants":[],"price":229,"path":"parts/falcon-pro-retractable-handle/","thumb":"thumbs/falcon-pro-retractable-handle.webp","thumbW":320,"thumbH":320},{"slug":"blitz-handle-kit","name":"Begode Blitz Handle Kit","status":"development","variants":[],"price":null,"path":"parts/blitz-handle-kit/","thumb":"photos/blitz-handle-kit/01-side-silhouette.webp","thumbW":1440,"thumbH":1920},{"slug":"blitz-split-seat-kit","name":"Begode Blitz Split Seat Kit","status":"development","variants":[],"price":null,"path":"parts/blitz-split-seat-kit/","thumb":"photos/blitz-split-seat-kit/01-top-view.webp","thumbW":1440,"thumbH":1920},{"slug":"blitz-suspension-linkage-kit","name":"Begode Blitz Suspension Linkage Kit","status":"development","variants":["Blitz 134V","Blitz Pro 168V"],"price":null,"path":"parts/blitz-suspension-linkage-kit/","thumb":"photos/blitz-suspension-linkage-kit/01-red-fluted-glass.webp","thumbW":1440,"thumbH":1920}]}</script>
-<script src="/app.js?v=dab2f6f8" defer></script>
+<script src="/app.js?v=d6d0548f" defer></script>
 </body>
 </html>

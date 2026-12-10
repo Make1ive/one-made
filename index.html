@@ -10,8 +10,6 @@
 <meta name="theme-color" content="#070706">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="en_CA">
-<meta property="og:locale:alternate" content="en_GB">
 <meta property="og:site_name" content="ONE-MADE">
 <meta property="og:title" content="ONE-MADE · EUC Accessories, Parts &amp; Upgrades">
 <meta property="og:description" content="Custom EUC accessories, parts, and upgrades — aluminum trolley handles, seats, and CNC suspension linkages. Built in Chicago, shipping to US, Canada &amp; Europe.">
@@ -28,10 +26,10 @@
 <link rel="icon" href="./favicon-48.png" sizes="48x48" type="image/png">
 <link rel="icon" href="./favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="preload" href="./fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./art/hero-m.webp" as="image" type="image/webp" media="(max-width: 699px)" fetchpriority="high">
-<link rel="preload" href="./art/hero.webp" as="image" type="image/webp" media="(min-width: 700px)" fetchpriority="high">
-<link rel="stylesheet" href="./styles.css?v=dab2f6f8">
+<link rel="preload" href="./fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" imagesrcset="./art/hero-m.webp 800w, ./art/hero-m-1440.webp 1440w" imagesizes="100vw" media="(max-width: 699px)">
+<link rel="preload" href="./art/hero.webp" as="image" type="image/webp" media="(min-width: 700px)">
+<link rel="stylesheet" href="./styles.css?v=d6d0548f">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://one-made.com/#brand","name":"ONE-MADE","alternateName":["ONE MADE","ONEMADE"],"url":"https://one-made.com/","description":"Custom EUC accessories, parts, and upgrades — aluminum trolley handles, seats, and CNC suspension linkages. Built in Chicago, shipping to US, Canada & Europe.","logo":"https://one-made.com/apple-touch-icon.png","email":"orders@one-made.com","sameAs":["https://t.me/make1ive"],"areaServed":[{"@type":"Country","name":"United States"},{"@type":"Country","name":"Canada"},{"@type":"Country","name":"Austria"},{"@type":"Country","name":"Belgium"},{"@type":"Country","name":"Bulgaria"},{"@type":"Country","name":"Croatia"},{"@type":"Country","name":"Cyprus"},{"@type":"Country","name":"Czechia"},{"@type":"Country","name":"Denmark"},{"@type":"Country","name":"Estonia"},{"@type":"Country","name":"Finland"},{"@type":"Country","name":"France"},{"@type":"Country","name":"Germany"},{"@type":"Country","name":"Greece"},{"@type":"Country","name":"Hungary"},{"@type":"Country","name":"Iceland"},{"@type":"Country","name":"Ireland"},{"@type":"Country","name":"Italy"},{"@type":"Country","name":"Latvia"},{"@type":"Country","name":"Lithuania"},{"@type":"Country","name":"Luxembourg"},{"@type":"Country","name":"Malta"},{"@type":"Country","name":"Netherlands"},{"@type":"Country","name":"Norway"},{"@type":"Country","name":"Poland"},{"@type":"Country","name":"Portugal"},{"@type":"Country","name":"Romania"},{"@type":"Country","name":"Serbia"},{"@type":"Country","name":"Slovakia"},{"@type":"Country","name":"Slovenia"},{"@type":"Country","name":"Spain"},{"@type":"Country","name":"Sweden"},{"@type":"Country","name":"Switzerland"},{"@type":"Country","name":"Ukraine"},{"@type":"Country","name":"United Kingdom"}],"contactPoint":{"@type":"ContactPoint","contactType":"customer service","email":"orders@one-made.com","availableLanguage":"English"},"address":{"@type":"PostalAddress","addressLocality":"Chicago","addressRegion":"IL","addressCountry":"US"}},{"@type":"WebSite","@id":"https://one-made.com/#website","name":"ONE-MADE","alternateName":["ONE MADE","ONEMADE"],"url":"https://one-made.com/","inLanguage":"en","description":"Custom EUC accessories, parts, and upgrades — aluminum trolley handles, seats, and CNC suspension linkages. Built in Chicago, shipping to US, Canada & Europe.","publisher":{"@id":"https://one-made.com/#brand"}}]}</script>
 <script>document.documentElement.className="js"</script>
 </head>
@@ -39,10 +37,10 @@
 <a class="skip" href="#main">Skip to content</a>
 <aside class="bar" aria-label="Shipping announcement"><i class="bar__dot" aria-hidden="true"></i><strong><span class="bar__now">Now </span>shipping to Canada &amp; Europe</strong><span class="bar__sep" aria-hidden="true">·</span><span>Free US shipping</span></aside>
 <header class="hdr" data-hdr>
-  <a class="brand" href="#top" aria-label="ONE-MADE home">
+  <a class="brand" href="#top">
     <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="16" r="8.25" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/><circle cx="16" cy="16" r="2.25" fill="currentColor"/><path d="M16 2.5v5.25" stroke="currentColor" stroke-width="1.5"/></svg>
     <span class="brand__name">ONE-MADE</span>
-    <span class="brand__sub">EUC parts · Chicago</span>
+    <span class="brand__sub">EUC parts · Chicago</span><span class="vh"> home</span>
   </a>
   <nav class="nav" id="nav" aria-label="Primary">
     <a href="#lineup">Lineup</a>
@@ -52,9 +50,10 @@
   <a class="btn btn--line btn--sm hdr__cta" href="./cart/" rel="nofollow">Cart<span class="hdr__cnt" data-cart-count hidden></span></a>
   <button class="hdr__menu" type="button" data-menu-btn aria-expanded="false" aria-controls="nav"><span class="hdr__bars" aria-hidden="true"></span><span class="vh">Menu</span></button>
 </header>
+<script>try{var S=["falcon-pro-retractable-handle"],c=JSON.parse(localStorage.getItem("euc-parts-cart")||"[]"),a=/\/cart\//.test(location.pathname)?new URLSearchParams(location.search).get("add"):"",n=c.reduce(function(s,x){return s+(+x.qty||0)},0)+(a&&S.indexOf(a)>-1?1:0),e=document.querySelector("[data-cart-count]");if(n>0&&e){e.textContent=n;e.hidden=false}}catch(e){}</script>
 <main id="main">
 <section class="hero hero--art" aria-labelledby="hero-h">
-  <div class="hero__img" aria-hidden="true"><div class="hero__pan"><picture><source media="(max-width: 699px)" srcset="./art/hero-m.webp" type="image/webp"><img src="./art/hero.webp" alt="" width="3840" height="2143" fetchpriority="high" decoding="async"></picture><canvas class="hero__fx" data-trails></canvas></div></div>
+  <div class="hero__img" aria-hidden="true"><div class="hero__pan"><picture><source media="(max-width: 699px)" srcset="./art/hero-m.webp 800w, ./art/hero-m-1440.webp 1440w" sizes="100vw" type="image/webp"><img src="./art/hero.webp" alt="" width="3840" height="2143" fetchpriority="high" decoding="async"></picture><canvas class="hero__fx" data-trails></canvas></div></div>
   <div class="hero__shade" aria-hidden="true"></div>
   <div class="wrap hero__in">
     <p class="kicker hero__k">Begode Blitz <b>/</b> Blitz Pro <b>/</b> Falcon Pro</p>
@@ -77,14 +76,14 @@
     <div class="grp">
       <h3 class="grp__t rv"><a class="grp__link" href="./wheels/begode-falcon-pro/"><span>For Begode Falcon Pro</span> <span class="grp__all">All parts <span class="ar" aria-hidden="true">→</span></span></a></h3>
       <article class="part part--feature part--poster rv">
-    <div class="part__plate"><div class="plate plate--photo plate--poster"><img src="./video/falcon-pro-retractable-handle/poster.webp" alt="Begode Falcon Pro Retractable Handle. Out when you need it. Gone when you ride." width="1920" height="1080" loading="lazy" decoding="async"></div></div>
+    <div class="part__plate"><div class="plate plate--photo plate--poster"><img src="./video/falcon-pro-retractable-handle/poster.webp" srcset="./video/falcon-pro-retractable-handle/poster-1120.webp 1120w, ./video/falcon-pro-retractable-handle/poster.webp 1920w" sizes="(min-width: 900px) 58vw, calc(100vw - 40px)" alt="Begode Falcon Pro Retractable Handle. Out when you need it. Gone when you ride." width="1920" height="1080" loading="lazy" decoding="async"></div></div>
     <div class="part__body">
       <p class="part__ref">For Begode Falcon Pro</p>
       <h4 class="part__name"><a href="./parts/falcon-pro-retractable-handle/">Retractable Handle</a></h4>
       <span class="st st--on"><i aria-hidden="true"></i>Available</span>
       <p class="part__pitch">Out when you need it. Gone when you ride.</p>
       <div class="part__foot">
-        <div class="part__price-wrap"><span class="part__price">$229 <small class="usd">USD</small></span><span class="part__ship"><b>Free US shipping</b> · Canada&nbsp;+$15&nbsp;each · Europe&nbsp;+$25&nbsp;each</span></div>
+        <div class="part__price-wrap"><span class="part__price">$229 <small class="usd">USD</small></span><span class="part__ship"><span class="nw"><b>Free US shipping</b></span> <span class="nw">·&nbsp;Canada&nbsp;+$15&nbsp;each</span> <span class="nw">·&nbsp;Europe&nbsp;+$25&nbsp;each</span></span></div>
         <span class="part__cta"><a class="btn" href="./cart/?add=falcon-pro-retractable-handle" rel="nofollow">Order <span class="ar" aria-hidden="true">→</span></a><a class="btn btn--line" href="./parts/falcon-pro-retractable-handle/">Details</a></span>
       </div>
     </div>
@@ -95,7 +94,7 @@
       <h3 class="grp__t rv"><a class="grp__link" href="./wheels/begode-blitz/"><span>For Begode Blitz / Blitz Pro</span> <span class="grp__all">All parts <span class="ar" aria-hidden="true">→</span></span></a></h3>
       
       <div class="parts"><article class="part part--dev part--photo rv">
-    <div class="part__plate"><div class="plate plate--photo"><picture><source media="(max-width: 759px)" srcset="./photos/blitz-handle-kit/m/01-side-silhouette.webp" type="image/webp"><img src="./photos/blitz-handle-kit/01-side-silhouette.webp" alt="Begode Blitz 134V and Begode Blitz Pro 168V EUC side profile showing the ONE-MADE forward-shifted handle kit and screen relocation in TPU 64D and PA6-CF" width="1440" height="1920" loading="lazy" decoding="async"></picture></div></div>
+    <div class="part__plate"><div class="plate plate--photo"><img src="./photos/blitz-handle-kit/01-side-silhouette.webp" srcset="./photos/blitz-handle-kit/m/01-side-silhouette.webp 800w, ./photos/blitz-handle-kit/01-side-silhouette.webp 1440w" sizes="(min-width: 1080px) 34vw, (min-width: 760px) 50vw, 100vw" alt="Begode Blitz 134V and Begode Blitz Pro 168V EUC side profile showing the ONE-MADE forward-shifted handle kit and screen relocation in TPU 64D and PA6-CF" width="1440" height="1920" loading="lazy" decoding="async"></div></div>
     <div class="part__body">
       <p class="part__ref">For Begode Blitz / Blitz Pro</p>
       <h4 class="part__name"><a href="./parts/blitz-handle-kit/">Handle Kit</a></h4>
@@ -108,7 +107,7 @@
     </div>
   </article>
 <article class="part part--dev part--photo rv">
-    <div class="part__plate"><div class="plate plate--photo"><picture><source media="(max-width: 759px)" srcset="./photos/blitz-split-seat-kit/m/01-top-view.webp" type="image/webp"><img src="./photos/blitz-split-seat-kit/01-top-view.webp" alt="Top view of the ONE-MADE Begode Blitz seat and Begode Blitz Pro seat (134V / 168V EUC) — two-piece split seat kit in textured black TPU 85A with open center cutout for the stock folding handle" width="1440" height="1920" loading="lazy" decoding="async"></picture></div></div>
+    <div class="part__plate"><div class="plate plate--photo"><img src="./photos/blitz-split-seat-kit/01-top-view.webp" srcset="./photos/blitz-split-seat-kit/m/01-top-view.webp 800w, ./photos/blitz-split-seat-kit/01-top-view.webp 1440w" sizes="(min-width: 1080px) 34vw, (min-width: 760px) 50vw, 100vw" alt="Top view of the ONE-MADE Begode Blitz seat and Begode Blitz Pro seat (134V / 168V EUC) — two-piece split seat kit in textured black TPU 85A with open center cutout for the stock folding handle" width="1440" height="1920" loading="lazy" decoding="async"></div></div>
     <div class="part__body">
       <p class="part__ref">For Begode Blitz / Blitz Pro</p>
       <h4 class="part__name"><a href="./parts/blitz-split-seat-kit/">Split Seat Kit</a></h4>
@@ -121,7 +120,7 @@
     </div>
   </article>
 <article class="part part--dev part--photo rv">
-    <div class="part__plate"><div class="plate plate--photo"><picture><source media="(max-width: 759px)" srcset="./photos/blitz-suspension-linkage-kit/m/01-red-fluted-glass.webp" type="image/webp"><img src="./photos/blitz-suspension-linkage-kit/01-red-fluted-glass.webp" alt="Close-up of the ONE-MADE Begode Blitz suspension upgrade — CNC 7075 aluminum progressive linkage kit installed on a Begode Blitz 134V / Blitz Pro 168V EUC with a coil shock" width="1440" height="1920" loading="lazy" decoding="async"></picture></div></div>
+    <div class="part__plate"><div class="plate plate--photo"><img src="./photos/blitz-suspension-linkage-kit/01-red-fluted-glass.webp" srcset="./photos/blitz-suspension-linkage-kit/m/01-red-fluted-glass.webp 800w, ./photos/blitz-suspension-linkage-kit/01-red-fluted-glass.webp 1440w" sizes="(min-width: 1080px) 34vw, (min-width: 760px) 50vw, 100vw" alt="Close-up of the ONE-MADE Begode Blitz suspension upgrade — CNC 7075 aluminum progressive linkage kit installed on a Begode Blitz 134V / Blitz Pro 168V EUC with a coil shock" width="1440" height="1920" loading="lazy" decoding="async"></div></div>
     <div class="part__body">
       <p class="part__ref">For Begode Blitz / Blitz Pro</p>
       <h4 class="part__name"><a href="./parts/blitz-suspension-linkage-kit/">Suspension Linkage Kit</a></h4>
@@ -143,10 +142,10 @@
       <div>
         <p class="kicker">The process</p>
         <h2 id="process-h">Looks like it came with the wheel. <span class="gold">Works like it should have.</span></h2>
-        <p class="sec__lede">Every electric unicycle part and accessory is built from scratch for a specific wheel — scanned, fitted, and made in-house, with full quality control from first draft to final print.</p>
+        <p class="sec__lede">Every part is built from scratch for a specific wheel — scanned, fitted, and made in-house, with full quality control from first draft to final print.</p>
       </div>
       <figure class="fig">
-        <picture><source media="(max-width: 999px)" srcset="./art/process-m.webp" type="image/webp"><img class="fig__img" src="./art/process.webp" alt="Macro close-up of layered 3D-printed black TPU handle geometry under warm brass rim light" width="1600" height="2000" loading="lazy" decoding="async"></picture>
+        <picture><source media="(max-width: 999px)" srcset="./art/process-m.webp 800w, ./art/process-m-1600.webp 1600w" sizes="100vw" type="image/webp"><img class="fig__img" src="./art/process.webp" alt="Macro close-up of layered 3D-printed black TPU handle geometry under warm brass rim light" width="1600" height="2000" loading="lazy" decoding="async"></picture>
         <figcaption><span>Layer by layer</span></figcaption>
       </figure>
     </header>
@@ -170,7 +169,7 @@
       <div class="order__how rv">
         <ol class="steps">
           <li><span class="steps__n">01</span><div><h3>Add to cart</h3><p>Add the parts you want, then open the cart.</p></div></li>
-          <li><span class="steps__n">02</span><div><h3>Fill in your details</h3><p>Name, email, and your US, Canada, or Europe shipping address. Then pick Zelle, PayPal, or USDT.</p></div></li>
+          <li><span class="steps__n">02</span><div><h3>Fill in your details</h3><p>Name, email, and a shipping address in the US, Canada, or Europe. Then pick Zelle, PayPal, or USDT.</p></div></li>
           <li><span class="steps__n">03</span><div><h3>Send the payment</h3><p>The cart shows where to send it. Then press “I've sent the payment.”</p></div></li>
           <li><span class="steps__n">04</span><div><h3>Get a confirmation</h3><p>Once the payment is verified, the order confirmation and tracking number go out by email.</p></div></li>
         </ol>
@@ -192,7 +191,7 @@
 </section>
 </main>
 <footer class="ftr ftr--art">
-  <picture><source media="(max-width: 699px)" srcset="./art/footer-m.webp" type="image/webp"><img class="ftr__img" src="./art/footer.webp" alt="" aria-hidden="true" width="2400" height="1340" loading="lazy" decoding="async"></picture>
+  <picture><source media="(max-width: 699px)" srcset="./art/footer-m.webp 800w, ./art/footer-m-1440.webp 1440w" sizes="100vw" type="image/webp"><img class="ftr__img" src="./art/footer.webp" alt="" aria-hidden="true" width="2400" height="1340" loading="lazy" decoding="async"></picture>
   <div class="wrap">
     <p class="ftr__big" aria-hidden="true" style="--n:8"><span>ONE-MADE</span></p>
     <div class="ftr__grid">
@@ -226,6 +225,6 @@
   </div>
 </footer>
 <script type="application/json" id="shop-data">{"brand":"ONE-MADE","email":"orders@one-made.com","telegram":"https://t.me/make1ive","shipping":{"ca":15,"eu":25},"parts":[{"slug":"falcon-pro-retractable-handle","name":"Begode Falcon Pro Retractable Handle","status":"available","variants":[],"price":229,"path":"parts/falcon-pro-retractable-handle/","thumb":"thumbs/falcon-pro-retractable-handle.webp","thumbW":320,"thumbH":320},{"slug":"blitz-handle-kit","name":"Begode Blitz Handle Kit","status":"development","variants":[],"price":null,"path":"parts/blitz-handle-kit/","thumb":"photos/blitz-handle-kit/01-side-silhouette.webp","thumbW":1440,"thumbH":1920},{"slug":"blitz-split-seat-kit","name":"Begode Blitz Split Seat Kit","status":"development","variants":[],"price":null,"path":"parts/blitz-split-seat-kit/","thumb":"photos/blitz-split-seat-kit/01-top-view.webp","thumbW":1440,"thumbH":1920},{"slug":"blitz-suspension-linkage-kit","name":"Begode Blitz Suspension Linkage Kit","status":"development","variants":["Blitz 134V","Blitz Pro 168V"],"price":null,"path":"parts/blitz-suspension-linkage-kit/","thumb":"photos/blitz-suspension-linkage-kit/01-red-fluted-glass.webp","thumbW":1440,"thumbH":1920}]}</script>
-<script src="./app.js?v=dab2f6f8" defer></script>
+<script src="./app.js?v=d6d0548f" defer></script>
 </body>
 </html>

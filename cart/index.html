@@ -10,8 +10,6 @@
 <meta name="theme-color" content="#070706">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="en_CA">
-<meta property="og:locale:alternate" content="en_GB">
 <meta property="og:site_name" content="ONE-MADE">
 <meta property="og:title" content="Cart · ONE-MADE">
 <meta property="og:description" content="Your cart.">
@@ -20,18 +18,18 @@
 <link rel="icon" href="../favicon-48.png" sizes="48x48" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="preload" href="../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?v=dab2f6f8">
+<link rel="preload" href="../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+<link rel="stylesheet" href="../styles.css?v=d6d0548f">
 <script>document.documentElement.className="js"</script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <aside class="bar" aria-label="Shipping announcement"><i class="bar__dot" aria-hidden="true"></i><strong><span class="bar__now">Now </span>shipping to Canada &amp; Europe</strong><span class="bar__sep" aria-hidden="true">·</span><span>Free US shipping</span></aside>
 <header class="hdr" data-hdr>
-  <a class="brand" href="../" aria-label="ONE-MADE home">
+  <a class="brand" href="../">
     <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="16" r="8.25" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/><circle cx="16" cy="16" r="2.25" fill="currentColor"/><path d="M16 2.5v5.25" stroke="currentColor" stroke-width="1.5"/></svg>
     <span class="brand__name">ONE-MADE</span>
-    <span class="brand__sub">EUC parts · Chicago</span>
+    <span class="brand__sub">EUC parts · Chicago</span><span class="vh"> home</span>
   </a>
   <nav class="nav" id="nav" aria-label="Primary">
     <a href="../#lineup">Lineup</a>
@@ -41,6 +39,7 @@
   <a class="btn btn--line btn--sm hdr__cta" href="../cart/" rel="nofollow">Cart<span class="hdr__cnt" data-cart-count hidden></span></a>
   <button class="hdr__menu" type="button" data-menu-btn aria-expanded="false" aria-controls="nav"><span class="hdr__bars" aria-hidden="true"></span><span class="vh">Menu</span></button>
 </header>
+<script>try{var S=["falcon-pro-retractable-handle"],c=JSON.parse(localStorage.getItem("euc-parts-cart")||"[]"),a=/\/cart\//.test(location.pathname)?new URLSearchParams(location.search).get("add"):"",n=c.reduce(function(s,x){return s+(+x.qty||0)},0)+(a&&S.indexOf(a)>-1?1:0),e=document.querySelector("[data-cart-count]");if(n>0&&e){e.textContent=n;e.hidden=false}}catch(e){}</script>
 <main id="main">
 <section class="pp cartpg" aria-labelledby="cart-h">
   <div class="wrap">
@@ -49,9 +48,11 @@
       <p class="kicker">Cart</p>
       <h1 class="pp__h" id="cart-h">Your order.</h1>
     </header>
-    <noscript><p class="cart__nojs">The cart needs JavaScript. Turn it on, or email the shop directly.</p></noscript>
+    <noscript><style>.co{display:none}</style><p class="cart__nojs">The cart needs JavaScript. Turn it on, or <a href="mailto:orders@one-made.com">email orders@one-made.com</a> or <a href="https://t.me/make1ive" target="_blank" rel="noopener noreferrer">message on Telegram</a>.</p></noscript>
     <div class="order">
       <div class="cart" data-cart data-root="../">
+        
+        <script>try{var S=["falcon-pro-retractable-handle"],k=document.currentScript.parentElement,c=JSON.parse(localStorage.getItem("euc-parts-cart")||"[]").filter(function(x){return S.indexOf(x.slug)>-1}),a=new URLSearchParams(location.search).get("add"),ok=a&&S.indexOf(a)>-1,n=c.length+(ok&&!c.some(function(x){return x.slug===a})?1:0),o=JSON.parse(localStorage.getItem("euc-parts-order")||"null"),ts=o?Date.parse(o.sent||o.created||"")||0:0,done=!n&&o&&o.step==="done"&&ts&&Date.now()-ts<=86400000;if(done){var w=k.closest(".order");if(w)w.classList.add("is-done")}else{k.dataset.lines=n;k.style.setProperty("--lines",n);if(n>0&&o&&o.step!=="done"&&o.customer&&o.customer.country&&o.customer.country!=="US")k.dataset.intl="1"}}catch(e){}</script>
         <ul class="cart__list" data-cart-list></ul>
         <p class="cart__empty" data-cart-empty hidden>Your cart is empty. <a href="../#lineup">See the lineup</a></p>
         <dl class="cart__sum" data-cart-sum hidden>
@@ -59,10 +60,11 @@
           <div><dt>Shipping</dt><dd data-cart-ship>Free shipping in the US</dd></div>
           <div class="cart__total" data-cart-total-row hidden><dt>Total</dt><dd data-cart-total></dd></div>
         </dl>
-        <p class="cart__note">Fill in your details, then pay direct with Zelle, PayPal in USD, or USDT. Order confirmation and tracking go out by email once payment is verified.</p>
+        <p class="cart__note">Fill in your details, then pay directly with Zelle, PayPal in USD, or USDT. Order confirmation and tracking go out by email once payment is verified.</p>
       </div>
       <div class="co" data-co>
-      <form class="sheet" data-co-step="details" novalidate>
+      <form class="sheet" data-co-step="details" method="post" action="https://api.web3forms.com/submit">
+        <input type="hidden" name="access_key" value="105ac0d5-4688-4542-a29d-a545bd680711"><input type="hidden" name="subject" value="Order request (sent without JavaScript): details only, cart not included"><input type="hidden" name="from_name" value="ONE-MADE">
         <input class="vh" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="sheet__hd"><span>Order sheet</span></div>
         <div class="sheet__grid">
@@ -72,7 +74,7 @@
           </div>
           <div class="fld fld--full">
             <label for="c-email">Email <small>for the confirmation and tracking</small></label>
-            <input id="c-email" name="email" type="email" autocomplete="email" required>
+            <input id="c-email" name="email" type="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" title="Enter an email address like name@example.com" required>
           </div>
           <div class="fld fld--full">
             <label for="c-country">Country</label>
@@ -102,7 +104,7 @@
           </div>
           <div class="fld" data-co-state-us>
             <label for="c-state">State</label>
-            <select id="c-state" name="state" autocomplete="address-level1" required>
+            <select id="c-state" name="state" autocomplete="address-level1">
               <option value="">Select</option>
               <option value="AL">Alabama</option><option value="AK">Alaska</option><option value="AZ">Arizona</option><option value="AR">Arkansas</option><option value="CA">California</option><option value="CO">Colorado</option><option value="CT">Connecticut</option><option value="DE">Delaware</option><option value="DC">District of Columbia</option><option value="FL">Florida</option><option value="GA">Georgia</option><option value="HI">Hawaii</option><option value="ID">Idaho</option><option value="IL">Illinois</option><option value="IN">Indiana</option><option value="IA">Iowa</option><option value="KS">Kansas</option><option value="KY">Kentucky</option><option value="LA">Louisiana</option><option value="ME">Maine</option><option value="MD">Maryland</option><option value="MA">Massachusetts</option><option value="MI">Michigan</option><option value="MN">Minnesota</option><option value="MS">Mississippi</option><option value="MO">Missouri</option><option value="MT">Montana</option><option value="NE">Nebraska</option><option value="NV">Nevada</option><option value="NH">New Hampshire</option><option value="NJ">New Jersey</option><option value="NM">New Mexico</option><option value="NY">New York</option><option value="NC">North Carolina</option><option value="ND">North Dakota</option><option value="OH">Ohio</option><option value="OK">Oklahoma</option><option value="OR">Oregon</option><option value="PA">Pennsylvania</option><option value="RI">Rhode Island</option><option value="SC">South Carolina</option><option value="SD">South Dakota</option><option value="TN">Tennessee</option><option value="TX">Texas</option><option value="UT">Utah</option><option value="VT">Vermont</option><option value="VA">Virginia</option><option value="WA">Washington</option><option value="WV">West Virginia</option><option value="WI">Wisconsin</option><option value="WY">Wyoming</option>
             </select>
@@ -120,7 +122,7 @@
           </div>
           <div class="fld">
             <label for="c-zip" data-co-zip-label>ZIP</label>
-            <input id="c-zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" pattern="\d{5}(-\d{4})?" title="Enter a 5-digit US ZIP code, for example 60601" maxlength="10" required>
+            <input id="c-zip" name="zip" type="text" autocomplete="postal-code" maxlength="16" required>
           </div>
           <fieldset class="fld--full pay__via">
             <legend>Pay with</legend>
@@ -140,7 +142,7 @@
         <p class="sheet__fine">Free US shipping · Canada +$15 each · Europe +$25 each. Outside these regions? Email for a quote. <a href="../shipping/">Shipping, duties &amp; returns</a>.</p>
         <div class="sheet__direct"><p>Or reach the shop directly</p><a href="mailto:orders@one-made.com"><span>Email</span>orders@one-made.com</a><a href="https://t.me/make1ive" target="_blank" rel="noopener noreferrer"><span>Telegram</span>Open ↗</a></div>
       </form>
-      <div class="sheet" data-co-step="pay" hidden>
+      <div class="sheet" data-co-step="pay" hidden tabindex="-1">
         <div class="sheet__hd"><span>Payment</span><span data-co-order></span></div>
         <div class="pay__nets" data-co-nets hidden></div>
         <ol class="pay__steps" data-co-steps></ol>
@@ -177,7 +179,7 @@
 </section>
 </main>
 <footer class="ftr ftr--art">
-  <picture><source media="(max-width: 699px)" srcset="../art/footer-m.webp" type="image/webp"><img class="ftr__img" src="../art/footer.webp" alt="" aria-hidden="true" width="2400" height="1340" loading="lazy" decoding="async"></picture>
+  <picture><source media="(max-width: 699px)" srcset="../art/footer-m.webp 800w, ../art/footer-m-1440.webp 1440w" sizes="100vw" type="image/webp"><img class="ftr__img" src="../art/footer.webp" alt="" aria-hidden="true" width="2400" height="1340" loading="lazy" decoding="async"></picture>
   <div class="wrap">
     <p class="ftr__big" aria-hidden="true" style="--n:8"><span>ONE-MADE</span></p>
     <div class="ftr__grid">
@@ -211,6 +213,6 @@
   </div>
 </footer>
 <script type="application/json" id="shop-data">{"brand":"ONE-MADE","email":"orders@one-made.com","payTo":{"Zelle":{"name":"Maksim Belozerov","handle":"orders@one-made.com"},"PayPal":{"name":"Maksim Belozerov","handle":"orders@one-made.com"},"USDT":{"networks":[{"id":"TRC20","label":"TRON (TRC20)","address":"TXbbLBHKgLLibbM9yop2osiWqwp8L4xVpD","qr":"pay/usdt-trc20.webp"},{"id":"ERC20","label":"Ethereum (ERC20)","address":"0x5a27090c19d9b73c861d71351a75f039763da188","qr":"pay/usdt-erc20.webp"}]}},"ordersKey":"105ac0d5-4688-4542-a29d-a545bd680711","telegram":"https://t.me/make1ive","shipping":{"ca":15,"eu":25},"parts":[{"slug":"falcon-pro-retractable-handle","name":"Begode Falcon Pro Retractable Handle","status":"available","variants":[],"price":229,"path":"parts/falcon-pro-retractable-handle/","thumb":"thumbs/falcon-pro-retractable-handle.webp","thumbW":320,"thumbH":320},{"slug":"blitz-handle-kit","name":"Begode Blitz Handle Kit","status":"development","variants":[],"price":null,"path":"parts/blitz-handle-kit/","thumb":"photos/blitz-handle-kit/01-side-silhouette.webp","thumbW":1440,"thumbH":1920},{"slug":"blitz-split-seat-kit","name":"Begode Blitz Split Seat Kit","status":"development","variants":[],"price":null,"path":"parts/blitz-split-seat-kit/","thumb":"photos/blitz-split-seat-kit/01-top-view.webp","thumbW":1440,"thumbH":1920},{"slug":"blitz-suspension-linkage-kit","name":"Begode Blitz Suspension Linkage Kit","status":"development","variants":["Blitz 134V","Blitz Pro 168V"],"price":null,"path":"parts/blitz-suspension-linkage-kit/","thumb":"photos/blitz-suspension-linkage-kit/01-red-fluted-glass.webp","thumbW":1440,"thumbH":1920}]}</script>
-<script src="../app.js?v=dab2f6f8" defer></script>
+<script src="../app.js?v=d6d0548f" defer></script>
 </body>
 </html>
