@@ -1179,15 +1179,15 @@
           const zelleIn = $("input", zelleOpt);
           zelleOpt.hidden = zone !== "US";
           if (zelleIn) zelleIn.disabled = zone !== "US";
-          if (zone !== "US" && paypalRadio) paypalRadio.checked = true;
+          if (zone !== "US" && zelleIn?.checked && paypalRadio) paypalRadio.checked = true;
           else if (!keepPay && zone === "US" && zelleIn && !form.elements.pay.value) zelleIn.checked = true;
         }
         if (intlNote) {
           if (zone === "CA") {
-            intlNote.textContent = `PayPal only (in USD). Shipping is +$${shipRates.ca} per item. Any import duties or taxes are paid by the buyer on delivery.`;
+            intlNote.textContent = `PayPal or USDT. Shipping is +$${shipRates.ca} per item. Any import duties or taxes are paid by the buyer on delivery.`;
             intlNote.hidden = false;
           } else if (zone === "EU") {
-            intlNote.textContent = `PayPal only (in USD). Shipping is +$${shipRates.eu} per item (tracked, 1–3+ weeks). Any import VAT or customs duties are paid by the buyer on delivery.`;
+            intlNote.textContent = `PayPal or USDT. Shipping is +$${shipRates.eu} per item. Any import VAT or customs duties are paid by the buyer on delivery.`;
             intlNote.hidden = false;
           } else {
             intlNote.textContent = "";
@@ -1198,10 +1198,17 @@
       }
       if (countrySel) countrySel.addEventListener("change", () => syncCountry(true));
 
+      const usdtNets = () => data.payTo?.USDT?.networks || [];
+      const usdtNet = (id) => {
+        const nets = usdtNets();
+        return nets.find((n) => n.id === id) || nets[0] || null;
+      };
       const orderText = (o) => {
         const c = o.customer;
         const zone = o.zone || "US";
         const isIntl = zone !== "US";
+        const isUsdt = o.method === "USDT";
+        const net = isUsdt ? usdtNet(o.network) : null;
         const lines = [`ORDER ${o.id}: the buyer says the payment is sent. Check it before shipping.`, ""];
         o.items.forEach((x, i) => lines.push(`${i + 1}. ${x.name}${x.variant ? ` (${x.variant})` : ""}: ${x.qty} × ${money(x.price)}`));
         if (isIntl) {
@@ -1209,12 +1216,12 @@
           lines.push(
             `Parts: ${money(o.subtotal ?? o.total)}`,
             `Shipping: ${money(o.shipping || 0)} (${area}, $${o.shipPerItem || 0}/item)`,
-            `Total: ${o.totalText} USD`
+            `Total: ${o.totalText} USD${isUsdt ? ` (${o.total} USDT)` : ""}`
           );
         } else {
-          lines.push(`Total: ${o.totalText}, free shipping in the US`);
+          lines.push(`Total: ${o.totalText}${isUsdt ? ` (${o.total} USDT)` : ""}, free shipping in the US`);
         }
-        lines.push(`Payment: ${o.method}`, "", `Name: ${c.name}`, `Email: ${c.email}`);
+        lines.push(`Payment: ${isUsdt && net ? `USDT — ${net.label}` : o.method}`, "", `Name: ${c.name}`, `Email: ${c.email}`);
         if (c.phone) lines.push(`Phone: ${c.phone}`);
         lines.push("Ship to:", `  ${c.addr1}`);
         if (c.addr2) lines.push(`  ${c.addr2}`);
@@ -1226,16 +1233,17 @@
         if (o.source) lines.push("", `Source: ${o.source}`);
         return lines.join("\n");
       };
-      const copyRow = (label, value, copy) => {
+      const copyRow = (label, value, copy, cls) => {
         const row = el("div");
         const dd = el("dd");
-        dd.append(el("span", null, value));
-        if (copy && value && value !== "—") {
+        dd.append(el("span", cls || null, value));
+        const copyVal = typeof copy === "string" ? copy : copy ? value : "";
+        if (copyVal && value && value !== "—") {
           const b = el("button", "pay__copy", "Copy");
           b.type = "button";
           b.setAttribute("aria-label", `Copy ${label.toLowerCase()}`);
           b.addEventListener("click", async () => {
-            b.textContent = (await copyText(value)) ? "Copied" : "Copy by hand";
+            b.textContent = (await copyText(copyVal)) ? "Copied" : "Copy by hand";
             setTimeout(() => (b.textContent = "Copy"), 1800);
           });
           dd.append(b);
@@ -1243,11 +1251,61 @@
         row.append(el("dt", null, label), dd);
         return row;
       };
+      const netsBox = $("[data-co-nets]", steps.pay);
       const fillPay = (o) => {
         const to = data.payTo[o.method] || {};
         const isIntl = o.zone && o.zone !== "US";
+        const isUsdt = o.method === "USDT";
         $$("[data-co-order]", co).forEach((e) => (e.textContent = o.id));
-        if (form.elements.pay && !form.elements.pay.disabled) form.elements.pay.value = o.method;
+        const radio = $(`input[name="pay"][value="${o.method}"]`, form);
+        if (radio && !radio.disabled) radio.checked = true;
+        if (isUsdt) {
+          const nets = usdtNets();
+          const net = usdtNet(o.network);
+          if (net && o.network !== net.id) {
+            o.network = net.id;
+            orderStore(o);
+          }
+          if (netsBox) {
+            netsBox.hidden = nets.length < 2;
+            netsBox.replaceChildren(
+              ...nets.map((n) => {
+                const b = el("button", "pay__net", n.label);
+                b.type = "button";
+                b.setAttribute("aria-pressed", String(n.id === net?.id));
+                b.addEventListener("click", () => {
+                  if (o.network === n.id) return;
+                  o.network = n.id;
+                  orderStore(o);
+                  fillPay(o);
+                });
+                return b;
+              })
+            );
+          }
+          const list = [
+            `Send ${o.total} USDT on ${net ? net.label : "the selected network"}. Make sure the full ${o.total} USDT arrives after your wallet or exchange withdrawal fee.`,
+            {
+              must: `Send strictly USDT on the ${net ? net.label : "selected"} network only. Sending another token or using the wrong network will result in permanent loss of funds.`,
+            },
+            ...(isIntl ? ["Import VAT or customs duties (if any) are paid by the buyer on delivery."] : []),
+            "Come back here and press the button below.",
+          ];
+          $("[data-co-steps]", steps.pay).replaceChildren(...list.map((t) => (t.must ? el("li", "pay__must", t.must) : el("li", null, t))));
+          $("[data-co-to]", steps.pay).replaceChildren(
+            ...[
+              copyRow("Amount", `${o.total} USDT`, String(o.total)),
+              net && copyRow("Network", net.label, false),
+              net?.address && copyRow("Address", net.address, net.address, "pay__addr"),
+            ].filter(Boolean)
+          );
+          $$("[data-co-howto]", steps.pay).forEach((e) => (e.hidden = e.dataset.coHowto !== "USDT"));
+          $$("[data-usdt-qr]", steps.pay).forEach((e) => (e.hidden = e.dataset.usdtQr !== net?.id));
+          st2.textContent = "";
+          copyBtn.hidden = true;
+          return;
+        }
+        if (netsBox) netsBox.hidden = true;
         const send = sendLine(o);
         const list =
           o.method === "Zelle"
@@ -1284,12 +1342,16 @@
       };
       const fillDone = (o) => {
         const isIntl = o.zone && o.zone !== "US";
+        const isUsdt = o.method === "USDT";
+        const net = isUsdt ? usdtNet(o.network) : null;
         $$("[data-co-order]", co).forEach((e) => (e.textContent = o.id));
         $("[data-co-email]", steps.done).textContent = o.customer.email;
         const shipRow = isIntl ? [el("li", null, `Shipping (${o.customer.countryName || o.zone}): ${money(o.shipping || 0)}`)] : [];
-        const totalLine = isIntl
-          ? `${o.totalText} USD with ${o.method}`
-          : `${o.totalText} with ${o.method}, free shipping in the US`;
+        const totalLine = isUsdt
+          ? `${o.total} USDT · ${net ? net.label : "USDT"}${isIntl ? "" : ", free shipping in the US"}`
+          : isIntl
+            ? `${o.totalText} USD with ${o.method}`
+            : `${o.totalText} with ${o.method}, free shipping in the US`;
         $("[data-co-list]", steps.done).replaceChildren(
           ...o.items.map((x) => el("li", null, `${x.name}${x.variant ? ` (${x.variant})` : ""} × ${x.qty}`)),
           ...shipRow,
@@ -1360,8 +1422,10 @@
         const qty = cartCount(items);
         const shipFee = shipState.perItem * qty;
         const total = subtotal + shipFee;
-        const method = shipState.zone === "US" ? v("pay") : "PayPal";
+        const rawMethod = v("pay");
+        const method = shipState.zone === "US" || rawMethod !== "Zelle" ? rawMethod : "PayPal";
         const prev = orderLoad();
+        const defaultNet = method === "USDT" ? (usdtNet(prev?.network)?.id || "") : "";
         const o = {
           id: prev && prev.step !== "done" ? prev.id : newId(),
           step: "pay",
@@ -1375,6 +1439,7 @@
           total,
           totalText: money(total),
           method,
+          network: defaultNet,
           source: attrSummary(),
           customer: {
             name: v("name"),
@@ -1447,7 +1512,8 @@
       const items0 = cartLoad();
       if (o0) {
         prefill(o0.customer);
-        if (o0.method && form.elements.pay && (!o0.zone || o0.zone === "US")) form.elements.pay.value = o0.method;
+        const r = o0.method && $(`input[name="pay"][value="${o0.method}"]`, form);
+        if (r && !r.disabled) r.checked = true;
       } else {
         syncCountry(false);
       }
